@@ -1,0 +1,127 @@
+/* ==========================================================================
+   Optional Green Style Sheet — Scoped Override Only
+   Activate manually with data-theme="green" if needed.
+   ========================================================================== */
+
+html[data-theme="green"] {
+  /* Core Green Palette */
+  --green-primary: #15803d;        /* Primary action green (5.13:1 with #FFFFFF text) */
+  --green-primary-hover: #166534;  /* Darker interactive hover green (7.1:1 with #FFFFFF) */
+  --green-dark: #062418;           /* Deep forest green */
+  --green-light: #4ade80;          /* Bright mint green for dark-surface links/icons (10.8:1 on #07110d) */
+  --green-accent: #2dd4bf;         /* Teal-mint highlight accent (10.4:1 on #07110d) */
+
+  /* Neutral Palette (Dark) */
+  --neutral-bg: #07110d;
+  --neutral-surface: #0d1d16;
+  --neutral-elevated: #132a20;
+  --neutral-border: #1f4a37;
+  --neutral-text: #ecfdf5;
+  --neutral-muted: #b8d8c8;
+
+  /* Mapped Application Tokens */
+  --bg-page: var(--neutral-bg);
+  --bg-surface: var(--neutral-surface);
+  --bg-surface-elevated: var(--neutral-elevated);
+  --bg-input: #050c09;
+  --border-color: var(--neutral-border);
+  --border-strong: var(--green-light);
+
+  --btn-primary: var(--green-primary);
+  --btn-primary-hover: var(--green-primary-hover);
+  --btn-primary-text: #ffffff;
+  --btn-secondary-bg: rgba(21, 128, 61, 0.2);
+  --btn-secondary-hover: rgba(21, 128, 61, 0.36);
+
+  --accent-link: var(--green-light);
+  --accent-icon: var(--green-accent);
+  --focus-ring: var(--green-light);
+
+  --text-main: var(--neutral-text);
+  --text-muted: var(--neutral-muted);
+
+  --glow-soft: rgba(74, 222, 128, 0.26);
+  --glow-ambient: rgba(45, 212, 191, 0.18);
+  --hero-grad-1: #ecfdf5;
+  --hero-grad-2: #4ade80;
+  --hero-grad-3: #2dd4bf;
+
+  /* Distinct Semantic Feedback Tokens */
+  --error-bg: #2c0b12;
+  --error-border: #fb7185;
+  --error-text: #ffe4e6;
+  --error-icon: #fb7185;
+
+  --success-bg: #0c291e;
+  --success-border: #4ade80;
+  --success-text: #ecfdf5;
+  --success-icon: #4ade80;
+
+  --warning-bg: #2d1e07;
+  --warning-border: #fbbf24;
+  --warning-text: #fef3c7;
+  --warning-icon: #fbbf24;
+
+  --overlay-backdrop: rgba(4, 12, 8, 0.84);
+}
+
+html[data-theme="green-light"] {
+  /* Core Green Palette */
+  --green-primary: #15803d;        /* Primary action green (5.13:1 with #FFFFFF text) */
+  --green-primary-hover: #14532d;  /* Darker green hover (9.3:1 with #FFFFFF) */
+  --green-dark: #14532d;           /* High-contrast link/border green on white (9.3:1) */
+  --green-light: #d1fae5;          /* Soft sage tint for secondary controls */
+  --green-accent: #0f766e;         /* Teal-green icon/accent (5.4:1 on #FFFFFF) */
+
+  /* Neutral Palette (Light) */
+  --neutral-bg: #f4faf6;
+  --neutral-surface: #ffffff;
+  --neutral-elevated: #e6f4ec;
+  --neutral-border: #86c7a3;
+  --neutral-text: #0c1f17;
+  --neutral-muted: #294b3b;
+
+  /* Mapped Application Tokens */
+  --bg-page: var(--neutral-bg);
+  --bg-surface: var(--neutral-surface);
+  --bg-surface-elevated: var(--neutral-elevated);
+  --bg-input: #ffffff;
+  --border-color: var(--neutral-border);
+  --border-strong: var(--green-dark);
+
+  --btn-primary: var(--green-primary);
+  --btn-primary-hover: var(--green-primary-hover);
+  --btn-primary-text: #ffffff;
+  --btn-secondary-bg: var(--green-light);
+  --btn-secondary-hover: #a7f3d0;
+
+  --accent-link: var(--green-dark);
+  --accent-icon: var(--green-accent);
+  --focus-ring: var(--green-dark);
+
+  --text-main: var(--neutral-text);
+  --text-muted: var(--neutral-muted);
+
+  --glow-soft: rgba(21, 128, 61, 0.16);
+  --glow-ambient: rgba(15, 118, 110, 0.14);
+  --hero-grad-1: #0c1f17;
+  --hero-grad-2: #15803d;
+  --hero-grad-3: #0f766e;
+
+  --error-bg: #fff1f2;
+  --error-border: #be123c;
+  --error-text: #4c0519;
+  --error-icon: #be123c;
+
+  --success-bg: #ecfdf5;
+  --success-border: #15803d;
+  --success-text: #052e16;
+  --success-icon: #15803d;
+
+  --warning-bg: #fffbeb;
+  --warning-border: #b45309;
+  --warning-text: #451a03;
+  --warning-icon: #b45309;
+
+  --overlay-backdrop: rgba(12, 31, 23, 0.72);
+}

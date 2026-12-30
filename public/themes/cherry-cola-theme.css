@@ -1,0 +1,97 @@
+/* ==========================================================================
+   Shared Cherry Cola Style Sheet — WCAG AA Color Variables
+   Original dark default & light mode palette tokens used across the portfolio
+   and standalone 404 page.
+   ========================================================================== */
+
+:root,
+html[data-theme="dark"] {
+  --bg-page: #2b010b;
+  --bg-surface: #540012;
+  --bg-surface-elevated: #42000e;
+  --bg-input: #2b010b;
+  --border-color: #8f001a;
+  --border-strong: #ff6b7a;
+
+  --btn-primary: #d4193c;
+  --btn-primary-hover: #b51332;
+  --btn-primary-text: #ffffff;
+  --btn-secondary-bg: rgba(143, 0, 26, 0.35);
+  --btn-secondary-hover: rgba(143, 0, 26, 0.65);
+
+  --accent-link: #ff6b7a;
+  --accent-icon: #ff6b7a;
+  --focus-ring: #ff6b7a;
+
+  --text-main: #ffe7ea;
+  --text-muted: #f5c2c9;
+
+  --glow-soft: rgba(212, 25, 60, 0.38);
+  --glow-ambient: rgba(255, 107, 122, 0.24);
+  --hero-grad-1: #ffe7ea;
+  --hero-grad-2: #ff6b7a;
+  --hero-grad-3: #ffffff;
+
+  /* Distinct Semantic Feedback Tokens */
+  --error-bg: #3d0713;
+  --error-border: #ff6b7a;
+  --error-text: #ffe7ea;
+  --error-icon: #ff6b7a;
+
+  --success-bg: #0f2920;
+  --success-border: #34d399;
+  --success-text: #ecfdf5;
+  --success-icon: #34d399;
+
+  --warning-bg: #362006;
+  --warning-border: #fbbf24;
+  --warning-text: #fef3c7;
+  --warning-icon: #fbbf24;
+
+  --overlay-backdrop: rgba(20, 0, 5, 0.85);
+}
+
+html[data-theme="light"] {
+  --bg-page: #ffe7ea;
+  --bg-surface: #fff5f6;
+  --bg-surface-elevated: #ffd5db;
+  --bg-input: #ffffff;
+  --border-color: #8f001a;
+  --border-strong: #8f001a;
+
+  --btn-primary: #d4193c;
+  --btn-primary-hover: #8f001a;
+  --btn-primary-text: #ffffff;
+  --btn-secondary-bg: #ffd5db;
+  --btn-secondary-hover: #ffc0c9;
+
+  --accent-link: #8f001a;
+  --accent-icon: #8f001a;
+  --focus-ring: #8f001a;
+
+  --text-main: #2b010b;
+  --text-muted: #540012;
+
+  --glow-soft: rgba(212, 25, 60, 0.2);
+  --glow-ambient: rgba(143, 0, 26, 0.14);
+  --hero-grad-1: #2b010b;
+  --hero-grad-2: #8f001a;
+  --hero-grad-3: #d4193c;
+
+  --error-bg: #fff0f2;
+  --error-border: #8f001a;
+  --error-text: #2b010b;
+  --error-icon: #8f001a;
+
+  --success-bg: #ecfdf5;
+  --success-border: #065f46;
+  --success-text: #064e3b;
+  --success-icon: #047857;
+
+  --warning-bg: #fffbeb;
+  --warning-border: #92400e;
+  --warning-text: #78350f;
+  --warning-icon: #b45309;
+
+  --overlay-backdrop: rgba(43, 1, 11, 0.72);
+}

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Home | Sohan Jana</title>
+    <meta
+      name="description"
+      content="Portfolio of Sohan Jana, a vibe coder building fast, interactive 3D websites like Planet Bloom, Apex Exotics, and TimeVerse."
+    />
+    <!-- TODO: Replace https://YOUR_DOMAIN.com/ with your live canonical domain -->
+    <link rel="canonical" href="https://YOUR_DOMAIN.com/" />
+
+    <!-- Prevent flash of wrong color theme on initial paint -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('sohan_theme_preference');
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = saved === 'light' || saved === 'dark' ? saved : prefersDark ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+
+    <!-- Open Graph & Social Share Tags -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sohan Jana" />
+    <meta property="og:url" content="https://YOUR_DOMAIN.com/" />
+    <meta property="og:title" content="Home | Sohan Jana" />
+    <meta
+      property="og:description"
+      content="Explore interactive 3D websites and live web experiments built by Sohan Jana using Claude, Gemini, ChatGPT, and Google AI Studio."
+    />
+    <meta property="og:image" content="/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Sohan Jana portfolio showcase featuring interactive 3D web experiences" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Home | Sohan Jana" />
+    <meta
+      name="twitter:description"
+      content="Portfolio of Sohan Jana, turning ideas into fast, interactive websites."
+    />
+    <meta name="twitter:image" content="/og-image.jpg" />
+
+    <!-- Favicons (ICO + PNG + SVG + Apple Touch Icon) -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Unbounded:wght@600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Sohan Jana",
+        "jobTitle": "Vibe Coder",
+        "description": "Web creator turning ideas into interactive websites using Claude, Gemini, ChatGPT, and Google AI Studio."
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What does vibe coding mean here?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It means moving rapidly from a rough creative idea to a working interactive website by pairing clear product direction with AI-assisted iteration, testing, and refinement."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which tools are used to build these websites?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "I build websites with the help of Claude, Gemini, ChatGPT, and Google AI Studio, testing every layout directly in the browser."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I preview the projects right on this page?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Click Quick View on any project card to inspect a live preview or screenshot inside the modal, or click Visit live site to open the deployed site in a new tab."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are these layouts built for mobile and reduced motion?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The 3D particle sphere uses fewer particles on phones, tilt effects disable on touch screens, and all core content stays readable even if animations or WebGL are turned off."
+            }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body class="antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
