@@ -576,7 +576,8 @@
 }
 
 .spidey-wave-arm {
-  transform-origin: 54px 52px;
+  transform-box: view-box;
+  transform-origin: 95px 89px;
   animation: spideyWave 2.6s ease-in-out infinite;
 }
 
@@ -589,7 +590,8 @@
 }
 
 .spidey-blink-eyes {
-  transform-origin: 42px 33px;
+  transform-box: view-box;
+  transform-origin: 70px 46px;
   animation: spideyBlink 4.8s ease-in-out infinite;
 }
 
