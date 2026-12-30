@@ -1,15 +1,18 @@
 import { RIBBON_TOOLS } from '../data/portfolioData';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 
 export function ToolkitSection() {
+  const { ref, visible } = useScrollReveal();
+
   return (
     <section
       id="toolkit"
-      className="border-t border-[var(--border-color)] py-6 sm:py-24 lg:py-28"
+      className="border-t border-[var(--border-color)]/70 py-14 sm:py-20 lg:py-24"
     >
-      {/* Scrolling AI Ribbon */}
+      {/* Editorial Marquee Ribbon (pauses gently on hover) */}
       <div
         aria-label="AI tools ribbon"
-        className="relative overflow-hidden border-y border-[var(--border-color)] bg-[var(--bg-surface)] py-4"
+        className="marquee-wrap relative overflow-hidden border-y border-[var(--border-color)]/70 bg-[var(--bg-surface)]/55 py-5"
       >
         <div
           aria-hidden="true"
@@ -33,29 +36,41 @@ export function ToolkitSection() {
               aria-hidden={loopIndex === 1}
               className="flex shrink-0 items-center"
             >
-              {RIBBON_TOOLS.map((tool) => (
+              {RIBBON_TOOLS.map((tool, toolIdx) => (
                 <div key={`${loopIndex}-${tool}`} className="flex items-center">
-                  <span className="px-4 font-display text-lg font-bold tracking-tight text-[var(--text-main)] sm:px-8 sm:text-2xl">
+                  <span
+                    className={`px-5 font-display text-xl tracking-[-0.015em] sm:px-9 sm:text-2xl ${
+                      toolIdx % 2 === 1
+                        ? 'italic font-medium text-[var(--accent-link)]'
+                        : 'font-semibold text-[var(--text-main)]'
+                    }`}
+                  >
                     {tool}
                   </span>
                   <span
                     aria-hidden="true"
-                    className="font-mono text-base text-[var(--accent-icon)]"
+                    className="text-sm text-[var(--text-muted)]/60"
                   >
-                    •
+                    —
                   </span>
                 </div>
               ))}
-              {RIBBON_TOOLS.map((tool) => (
+              {RIBBON_TOOLS.map((tool, toolIdx) => (
                 <div key={`${loopIndex}-dup-${tool}`} className="flex items-center">
-                  <span className="px-4 font-display text-lg font-bold tracking-tight text-[var(--text-muted)] sm:px-8 sm:text-2xl">
+                  <span
+                    className={`px-5 font-display text-xl tracking-[-0.015em] sm:px-9 sm:text-2xl ${
+                      toolIdx % 2 === 0
+                        ? 'italic font-medium text-[var(--text-muted)]'
+                        : 'font-semibold text-[var(--text-main)]/85'
+                    }`}
+                  >
                     {tool}
                   </span>
                   <span
                     aria-hidden="true"
-                    className="font-mono text-base text-[var(--accent-icon)]"
+                    className="text-sm text-[var(--text-muted)]/60"
                   >
-                    •
+                    —
                   </span>
                 </div>
               ))}
@@ -64,13 +79,16 @@ export function ToolkitSection() {
         </div>
       </div>
 
-      {/* Clear Toolkit Statement aligned to 16px side margin */}
-      <div className="mx-auto mt-6 max-w-[1280px] px-4 sm:mt-16 sm:px-6 lg:px-10">
-        <div className="flex max-w-4xl flex-col gap-2">
-          <p className="font-mono text-xs font-medium tracking-[0.16em] text-[var(--accent-link)] uppercase">
-            AI Toolkit
+      {/* Editorial Toolkit Statement */}
+      <div
+        ref={ref}
+        className={`reveal-up ${visible ? 'reveal-visible' : ''} mx-auto mt-12 max-w-[1280px] px-4 sm:mt-16 sm:px-6 lg:px-10`}
+      >
+        <div className="flex max-w-4xl flex-col gap-3">
+          <p className="text-sm font-medium text-[var(--accent-link)]">
+            Toolkit
           </p>
-          <h2 className="font-display text-[clamp(1.5rem,3.6vw,3rem)] font-bold leading-[1.16] tracking-[-0.02em] text-[var(--text-main)]">
+          <h2 className="font-display text-[clamp(1.6rem,3.4vw,2.85rem)] font-semibold leading-[1.18] tracking-[-0.02em] text-[var(--text-main)]">
             I make websites with the help of Claude, Gemini, ChatGPT and Google AI Studio.
           </h2>
         </div>

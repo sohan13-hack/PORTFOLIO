@@ -315,7 +315,7 @@ export function SmoothCursor({
 
       ctx.shadowBlur = 0;
 
-      // Expanding click confirmation pulse at exact click coordinate
+      // Organic symbiote ink-ripple pulse centered at exact click coordinate
       for (let i = clickPulses.length - 1; i >= 0; i--) {
         const pulse = clickPulses[i];
         const progress = (now - pulse.start) / PULSE_DURATION;
@@ -324,12 +324,27 @@ export function SmoothCursor({
           continue;
         }
         const eased = 1 - Math.pow(1 - progress, 3);
-        const radius = 3.5 + eased * 13;
+        const baseRadius = 4 + eased * 14;
+        const tendrilAmp = (1 - eased) * 2.8;
+        const phase = progress * 5.2;
+        const segs = 40;
+
         ctx.beginPath();
-        ctx.arc(pulse.x, pulse.y, radius, 0, Math.PI * 2);
+        for (let s = 0; s <= segs; s++) {
+          const angle = (s / segs) * Math.PI * 2;
+          const wave =
+            Math.sin(angle * 6 + phase) * 0.6 +
+            Math.cos(angle * 10 - phase * 1.4) * 0.4;
+          const r = baseRadius + wave * tendrilAmp;
+          const x = pulse.x + Math.cos(angle) * r;
+          const y = pulse.y + Math.sin(angle) * r;
+          if (s === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
         ctx.strokeStyle = activeColor;
-        ctx.globalAlpha = (1 - eased) * 0.85;
-        ctx.lineWidth = 1.5;
+        ctx.globalAlpha = (1 - eased) * 0.88;
+        ctx.lineWidth = Math.max(0.8, 2.2 * (1 - eased * 0.6));
         ctx.stroke();
       }
 

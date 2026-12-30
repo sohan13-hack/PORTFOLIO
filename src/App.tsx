@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { AboutSection } from './components/AboutSection';
 import { ContactSection } from './components/ContactSection';
 import { CookieBanner } from './components/CookieBanner';
 import { FaqSection } from './components/FaqSection';
@@ -13,10 +13,17 @@ import { ProcessSection } from './components/ProcessSection';
 import { ProjectPreviewModal } from './components/ProjectPreviewModal';
 import { ProjectsSection } from './components/ProjectsSection';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
-import { SiteSearchModal } from './components/SiteSearchModal';
 import { SmoothCursor } from './components/SmoothCursor';
+import { ComicPopLayer } from './components/ComicPopLayer';
+import { HangingSpiderScroll } from './components/HangingSpiderScroll';
+import { SpiderScrollChapters } from './components/SpiderScrollChapters';
+import { SpiderSenseBorder } from './components/SpiderSenseBorder';
 import { TerminalIntro } from './components/TerminalIntro';
 import { ToolkitSection } from './components/ToolkitSection';
+import { VenomStrikeCanvas } from './components/VenomStrikeCanvas';
+import { WebLabSection } from './components/WebLabSection';
+import { WebShootCanvas } from './components/WebShootCanvas';
+import { WebTetherCanvas } from './components/WebTetherCanvas';
 import { LAST_UPDATED_DATE, ProjectItem } from './data/portfolioData';
 import {
   clearCookieConsent,
@@ -55,9 +62,7 @@ function getInitialTheme(): 'dark' | 'light' {
 
 export default function App() {
   const [showIntro, setShowIntro] = useState(true);
-  const [introKey, setIntroKey] = useState(0);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [themeMode, setThemeMode] = useState<'dark' | 'light'>(getInitialTheme);
   const [consent, setConsent] = useState<CookieConsentStatus>(() => getCookieConsent());
   const [route, setRoute] = useState<ActiveRoute>(() =>
@@ -113,11 +118,6 @@ export default function App() {
 
   const handleIntroComplete = useCallback(() => {
     setShowIntro(false);
-  }, []);
-
-  const handleReplayIntro = useCallback(() => {
-    setIntroKey((prev) => prev + 1);
-    setShowIntro(true);
   }, []);
 
   const handleCloseModal = useCallback(() => {
@@ -204,15 +204,21 @@ export default function App() {
         trailOpacity={0.22}
         velocityScale={false}
       />
+      <SpiderSenseBorder />
+      <WebTetherCanvas />
+      <WebShootCanvas />
+      <VenomStrikeCanvas />
+      <ComicPopLayer />
+      <HangingSpiderScroll />
+      {route === 'home' && <SpiderScrollChapters />}
 
       {route === 'home' && showIntro && (
-        <TerminalIntro key={introKey} onComplete={handleIntroComplete} />
+        <TerminalIntro onComplete={handleIntroComplete} />
       )}
 
       <Navbar
         themeMode={themeMode}
         onToggleTheme={toggleTheme}
-        onOpenSearch={() => setSearchOpen(true)}
         onNavigateHomeSection={navigateToTarget}
       />
 
@@ -230,58 +236,54 @@ export default function App() {
         />
       ) : (
         <main id="main-content" className="flex flex-col gap-6 md:gap-0">
-          <Hero onReplayIntro={handleReplayIntro} />
+          <Hero />
+          <AboutSection />
           <ToolkitSection />
           <ProjectsSection onSelectProject={setSelectedProject} />
           <ProcessSection />
+          <WebLabSection />
           <FaqSection />
           <ContactSection />
         </main>
       )}
 
-      <footer className="border-t border-[var(--border-color)] bg-[var(--bg-surface)] pt-6 pb-24 md:py-8">
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-4 px-4 font-mono text-xs text-[var(--text-muted)] sm:px-6 lg:px-10">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-2">
-              <a
-                href="/"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateToTarget('#top');
-                }}
-                className="font-display font-bold text-[var(--text-main)] hover:text-[var(--accent-link)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
-              >
-                SOHAN JANA
-              </a>
-              <span aria-hidden="true">·</span>
-              <span>&copy; {currentYear} Sohan Jana. All rights reserved.</span>
-              <span aria-hidden="true">·</span>
-              <span>Last updated: {LAST_UPDATED_DATE}</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={themeMode === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 self-start rounded-full border border-[var(--border-color)] bg-[var(--btn-secondary-bg)] px-4 py-2 font-mono text-xs font-medium text-[var(--text-main)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--btn-secondary-hover)] sm:self-auto sm:px-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+      <footer className="border-t border-[var(--border-color)]/70 bg-[var(--bg-surface)]/55 pt-8 pb-24 md:py-10">
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-4 text-xs text-[var(--text-muted)] sm:px-6 lg:px-10">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToTarget('#top');
+              }}
+              className="font-display text-sm font-semibold text-[var(--text-main)] hover:text-[var(--accent-link)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
             >
-              {themeMode === 'light' ? (
-                <Moon className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
-              ) : (
-                <Sun className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
-              )}
-              <span>{themeMode === 'light' ? 'Mode: Light' : 'Mode: Dark'}</span>
-            </button>
+              Sohan Jana
+            </a>
+            <span aria-hidden="true">·</span>
+            <span>&copy; {currentYear} Sohan Jana. All rights reserved.</span>
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums">Updated {LAST_UPDATED_DATE}</span>
           </div>
 
-          <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--border-color)]/60 pt-4">
+          <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--border-color)]/50 pt-4">
+            <a
+              href="#about"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToTarget('#about');
+              }}
+              className="editorial-link py-1 text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
+            >
+              About
+            </a>
             <a
               href="#toolkit"
               onClick={(e) => {
                 e.preventDefault();
                 navigateToTarget('#toolkit');
               }}
-              className="py-1 text-[var(--accent-link)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
+              className="editorial-link py-1 text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
             >
               Toolkit
             </a>
@@ -291,7 +293,7 @@ export default function App() {
                 e.preventDefault();
                 navigateToTarget('#projects');
               }}
-              className="py-1 text-[var(--accent-link)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
+              className="editorial-link py-1 text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
             >
               Projects
             </a>
@@ -301,7 +303,7 @@ export default function App() {
                 e.preventDefault();
                 navigateToTarget('#process');
               }}
-              className="py-1 text-[var(--accent-link)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
+              className="editorial-link py-1 text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
             >
               Process
             </a>
@@ -311,7 +313,7 @@ export default function App() {
                 e.preventDefault();
                 navigateToTarget('#faq');
               }}
-              className="py-1 text-[var(--accent-link)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
+              className="editorial-link py-1 text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
             >
               FAQ
             </a>
@@ -321,7 +323,7 @@ export default function App() {
                 e.preventDefault();
                 navigateToTarget('#contact');
               }}
-              className="py-1 text-[var(--accent-link)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
+              className="editorial-link py-1 text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
             >
               Contact
             </a>
@@ -331,7 +333,7 @@ export default function App() {
                 e.preventDefault();
                 navigateToTarget('/privacy');
               }}
-              className="py-1 text-[var(--accent-link)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
+              className="editorial-link py-1 text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
             >
               Privacy Policy
             </a>
@@ -346,11 +348,6 @@ export default function App() {
         onAccept={handleAcceptCookies}
         onDecline={handleDeclineCookies}
         onOpenPrivacy={() => navigateToTarget('/privacy')}
-      />
-      <SiteSearchModal
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onNavigate={navigateToTarget}
       />
       <ProjectPreviewModal project={selectedProject} onClose={handleCloseModal} />
     </div>

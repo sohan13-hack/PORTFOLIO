@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react';
-import { ArrowDown, RotateCcw } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
+import { PortalBackdrop } from './PortalBackdrop';
 
 const ParticleSphereCanvas = lazy(() =>
   import('./ParticleSphereCanvas').then((mod) => ({
@@ -7,85 +8,72 @@ const ParticleSphereCanvas = lazy(() =>
   }))
 );
 
-interface HeroProps {
-  onReplayIntro: () => void;
-}
-
-export function Hero({ onReplayIntro }: HeroProps) {
+export function Hero() {
   return (
     <section
       id="top"
-      className="relative overflow-hidden py-6 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28"
+      className="relative overflow-hidden py-12 sm:py-20 lg:py-24"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 h-[380px] w-[680px] max-w-full -translate-x-1/2 rounded-full opacity-40 blur-3xl"
-        style={{
-          background: 'radial-gradient(ellipse at center, var(--glow-soft) 0%, transparent 72%)',
-        }}
-      />
-
       <div className="relative mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-10">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Typographic Focal Anchor */}
-          <div className="flex flex-col gap-4 lg:col-span-7 animate-hero-rise">
-            <div className="flex flex-col gap-2">
-              <p className="font-mono text-xs font-medium tracking-[0.18em] text-[var(--accent-link)] uppercase sm:text-sm">
-                Vibe Coder
+          <div className="flex flex-col gap-6 lg:col-span-7">
+            <div className="flex flex-col gap-3">
+              <p className="hero-stagger-1 text-sm font-medium text-[var(--accent-link)]">
+                Independent web builder · Vibe coder
               </p>
 
-              <h1 className="font-display text-[clamp(2rem,8.5vw,6.2rem)] font-black leading-[0.96] tracking-[-0.04em] hero-moving-gradient">
-                SOHAN JANA
+              <h1 className="overflow-hidden font-display text-[clamp(2.85rem,7.2vw,5.75rem)] font-semibold leading-[0.98] tracking-[-0.03em] text-[var(--text-main)]">
+                <span className="type-mask-reveal">
+                  Sohan Jana<span className="text-[var(--accent-link)]">.</span>
+                </span>
               </h1>
 
-              <p className="font-display text-[clamp(1.25rem,3vw,2.35rem)] font-bold leading-[1.2] tracking-[-0.02em] text-[var(--text-main)]">
-                I turn ideas into websites.
+              <p className="hero-stagger-3 font-display text-[clamp(1.35rem,2.6vw,2.15rem)] font-medium leading-[1.22] tracking-[-0.015em] text-[var(--text-main)]/90">
+                I turn ideas into{' '}
+                <em className="type-italic-accent type-flourish flourish-active chromatic-hover">
+                  crafted
+                </em>{' '}
+                websites.
               </p>
             </div>
 
-            <p className="max-w-lg text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
+            <p className="hero-stagger-3 max-w-[54ch] text-base leading-[1.68] text-[var(--text-muted)] sm:text-[17px]">
               Designing and shipping bold, interactive web experiences straight from curiosity to live URL.
             </p>
 
-            <div className="flex flex-wrap items-center gap-2 sm:gap-4">
+            <div className="hero-stagger-4 flex flex-wrap items-center gap-3 pt-1">
               <a
                 href="#projects"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full cherry-pill-btn px-6 py-2 font-display text-sm font-bold transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
+                className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg cherry-pill-btn px-6 py-2.5 text-sm font-semibold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
               >
                 <span>See my work</span>
-                <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                <ArrowDown
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5"
+                  aria-hidden="true"
+                />
               </a>
-
-              <button
-                type="button"
-                onClick={onReplayIntro}
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--btn-secondary-bg)] px-6 py-2 font-mono text-xs font-medium text-[var(--text-main)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--btn-secondary-hover)] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-              >
-                <RotateCcw className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
-                <span>Replay intro</span>
-              </button>
             </div>
           </div>
 
-          {/* Interactive 3D Particle Sphere */}
-          <div className="flex flex-col gap-2 lg:col-span-5">
-            <Suspense
-              fallback={
-                <div className="flex h-[280px] w-full items-center justify-center sm:h-[380px] lg:h-[480px]">
-                  <div
-                    className="h-56 w-56 rounded-full opacity-50 blur-2xl sm:h-72 sm:w-72"
-                    style={{
-                      background:
-                        'radial-gradient(circle at 38% 35%, var(--glow-ambient), var(--glow-soft) 55%, transparent 74%)',
-                    }}
-                  />
-                </div>
-              }
-            >
-              <ParticleSphereCanvas />
-            </Suspense>
-            <p className="text-center font-mono text-xs text-[var(--text-muted)]">
-              Move cursor or drag across the sphere to interact
+          {/* Interactive 3D Particle Sphere framed inside Spider-Verse Portal Rings */}
+          <div className="hero-stagger-3 flex flex-col gap-3 lg:col-span-5">
+            <div className="relative">
+              <PortalBackdrop />
+              <div className="relative z-10">
+                <Suspense
+                  fallback={
+                    <div className="flex h-[280px] w-full items-center justify-center sm:h-[380px] lg:h-[460px]">
+                      <div className="h-48 w-48 rounded-full border border-[var(--border-color)]/60 sm:h-64 sm:w-64" />
+                    </div>
+                  }
+                >
+                  <ParticleSphereCanvas />
+                </Suspense>
+              </div>
+            </div>
+            <p className="text-center text-xs text-[var(--text-muted)]">
+              Drag or glide across the sphere to interact
             </p>
           </div>
         </div>

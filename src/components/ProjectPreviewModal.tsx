@@ -51,10 +51,15 @@ export function ProjectPreviewModal({ project, onClose }: ProjectPreviewModalPro
       onClick={onClose}
     >
       <div
-        className="flex h-[90vh] max-h-[860px] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)]"
+        className="relative flex h-[90vh] max-h-[860px] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)]"
         style={{ boxShadow: '0 24px 72px -16px var(--glow-soft)' }}
         onClick={(event) => event.stopPropagation()}
       >
+        <div
+          key={project.id}
+          aria-hidden="true"
+          className="halftone-wipe-overlay"
+        />
         {/* Modal Header */}
         <div className="flex flex-col gap-4 border-b border-[var(--border-color)] p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6 sm:py-4">
           <div className="flex min-w-0 items-start justify-between gap-2">
@@ -74,18 +79,18 @@ export function ProjectPreviewModal({ project, onClose }: ProjectPreviewModalPro
               type="button"
               onClick={onClose}
               aria-label="Close project preview"
-              className="inline-flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--btn-secondary-bg)] text-[var(--text-main)] transition-colors hover:bg-[var(--btn-secondary-hover)] sm:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-[var(--border-color)] bg-transparent text-[var(--text-main)] transition-colors hover:bg-[var(--btn-secondary-bg)] sm:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--bg-page)] p-2">
+            <div className="flex items-center gap-1 rounded-lg border border-[var(--border-color)] bg-[var(--bg-page)] p-1">
               <button
                 type="button"
                 onClick={() => setViewMode('live')}
-                className={`min-h-[48px] sm:min-h-[40px] rounded-full px-4 font-mono text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
+                className={`min-h-[40px] rounded-md px-3.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
                   viewMode === 'live'
                     ? 'bg-[var(--btn-primary)] text-[var(--btn-primary-text)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
@@ -96,7 +101,7 @@ export function ProjectPreviewModal({ project, onClose }: ProjectPreviewModalPro
               <button
                 type="button"
                 onClick={() => setViewMode('screenshot')}
-                className={`min-h-[48px] sm:min-h-[40px] rounded-full px-4 font-mono text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
+                className={`min-h-[40px] rounded-md px-3.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
                   viewMode === 'screenshot'
                     ? 'bg-[var(--btn-primary)] text-[var(--btn-primary-text)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
@@ -107,12 +112,12 @@ export function ProjectPreviewModal({ project, onClose }: ProjectPreviewModalPro
             </div>
 
             {viewMode === 'live' && (
-              <div className="hidden md:flex items-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--bg-page)] p-1">
+              <div className="hidden md:flex items-center gap-1 rounded-lg border border-[var(--border-color)] bg-[var(--bg-page)] p-1">
                 <button
                   type="button"
                   onClick={() => setViewportMode('desktop')}
                   aria-label="Desktop preview width"
-                  className={`inline-flex min-h-[40px] items-center gap-2 rounded-full px-3 font-mono text-xs font-medium transition-colors ${
+                  className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors ${
                     viewportMode === 'desktop'
                       ? 'bg-[var(--btn-primary)] text-[var(--btn-primary-text)]'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
@@ -125,7 +130,7 @@ export function ProjectPreviewModal({ project, onClose }: ProjectPreviewModalPro
                   type="button"
                   onClick={() => setViewportMode('mobile')}
                   aria-label="Mobile preview width"
-                  className={`inline-flex min-h-[40px] items-center gap-2 rounded-full px-3 font-mono text-xs font-medium transition-colors ${
+                  className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors ${
                     viewportMode === 'mobile'
                       ? 'bg-[var(--btn-primary)] text-[var(--btn-primary-text)]'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
@@ -141,17 +146,17 @@ export function ProjectPreviewModal({ project, onClose }: ProjectPreviewModalPro
               href={project.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full cherry-pill-btn px-4 py-2 font-display text-xs font-bold transition-all sm:px-6 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              className="group/visit inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg cherry-pill-btn px-4 py-2 text-xs font-semibold sm:px-5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             >
               <span>Visit live site</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-150 group-hover/visit:translate-x-0.5 group-hover/visit:-translate-y-0.5" aria-hidden="true" />
             </a>
 
             <button
               type="button"
               onClick={onClose}
               aria-label="Close project preview"
-              className="hidden sm:inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--btn-secondary-bg)] text-[var(--text-main)] transition-colors hover:bg-[var(--btn-secondary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              className="hidden sm:inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[var(--border-color)] bg-transparent text-[var(--text-main)] transition-colors hover:bg-[var(--btn-secondary-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

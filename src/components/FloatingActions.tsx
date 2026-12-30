@@ -1,20 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ArrowUp, Mail, MessageCircle, Phone, Send, X } from 'lucide-react';
+import { Mail, MessageCircle, Phone, Send, X } from 'lucide-react';
 import { CONTACT_CONFIG } from '../data/portfolioData';
 
 export function FloatingActions() {
-  const [showBackToTop, setShowBackToTop] = useState(false);
   const [contactMenuOpen, setContactMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => {
-      setShowBackToTop(window.scrollY > 360);
-    };
-
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     if (!contactMenuOpen) return;
@@ -26,17 +15,6 @@ export function FloatingActions() {
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
   }, [contactMenuOpen]);
-
-  const scrollToTop = () => {
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    window.scrollTo({
-      top: 0,
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-    });
-  };
 
   return (
     <div className="fixed right-4 bottom-24 z-30 flex flex-col items-end gap-2 md:right-6 md:bottom-6">
@@ -89,16 +67,6 @@ export function FloatingActions() {
       )}
 
       <div className="flex items-center gap-2">
-        {showBackToTop && (
-          <button
-            type="button"
-            onClick={scrollToTop}
-            aria-label="Back to top"
-            className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--bg-surface)] px-3 text-[var(--text-main)] shadow-lg transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--btn-secondary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-          >
-            <ArrowUp className="h-4 w-4" aria-hidden="true" />
-          </button>
-        )}
 
         <button
           type="button"

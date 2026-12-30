@@ -14,6 +14,12 @@ const RECIPIENT_NAME = 'Sohan Jana';
 const MAX_MESSAGE_LENGTH = 90;
 const MAX_NAME_LENGTH = 60;
 
+const QUICK_PROMPTS = [
+  { label: '3D idea', text: 'Hey Sohan! I have a cool idea for an interactive 3D site.' },
+  { label: 'Quick hello', text: 'Loved the Spider-Verse motion on your portfolio!' },
+  { label: 'Collab', text: 'Would love to team up on a fun creative web project.' },
+];
+
 type BoxPhase =
   | 'idle'
   | 'submitting'
@@ -547,6 +553,27 @@ export function PaperPlaneMessageBox() {
               {message.length} / {MAX_MESSAGE_LENGTH}
             </span>
           </div>
+          {!inputsDisabled && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+              <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                Quick fill:
+              </span>
+              {QUICK_PROMPTS.map((starter) => (
+                <button
+                  key={starter.label}
+                  type="button"
+                  onClick={() => {
+                    setMessage(starter.text.slice(0, MAX_MESSAGE_LENGTH));
+                    if (fieldErrors.message) setFieldErrors((prev) => ({ ...prev, message: undefined }));
+                    if (phase === 'error') setPhase('idle');
+                  }}
+                  className="editorial-link py-0.5 text-xs font-medium text-[var(--accent-link)] hover:text-[var(--text-main)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
+                >
+                  {starter.label}
+                </button>
+              ))}
+            </div>
+          )}
           <textarea
             id="pp-message"
             name="message"

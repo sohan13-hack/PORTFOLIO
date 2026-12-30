@@ -69,19 +69,8 @@ export function TerminalIntro({ onComplete }: TerminalIntroProps) {
         isBursting ? 'animate-intro-burst pointer-events-none' : ''
       }`}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute h-72 w-72 rounded-full blur-3xl"
-        style={{
-          background: 'radial-gradient(circle, var(--glow-soft) 0%, transparent 72%)',
-        }}
-      />
-
-      <div
-        className="relative w-full max-w-xl rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 sm:p-6"
-        style={{ boxShadow: '0 24px 64px -16px var(--glow-soft)' }}
-      >
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--border-color)] pb-2">
+      <div className="relative w-full max-w-xl rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--border-color)]/70 pb-3">
           <span className="font-mono text-xs text-[var(--text-muted)]">sohan.studio</span>
           <button
             type="button"
@@ -89,7 +78,7 @@ export function TerminalIntro({ onComplete }: TerminalIntroProps) {
               event.stopPropagation();
               onComplete();
             }}
-            className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--btn-secondary-bg)] px-4 font-mono text-xs font-medium text-[var(--text-main)] transition-colors hover:bg-[var(--btn-secondary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[var(--border-color)] bg-transparent px-4 text-xs font-medium text-[var(--text-main)] transition-colors hover:bg-[var(--btn-secondary-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
             Skip
           </button>

@@ -1,49 +1,47 @@
-import { ArrowUpRight, Code2, Mail, Phone } from 'lucide-react';
+import { ArrowUpRight, Mail, Phone } from 'lucide-react';
 import { CONTACT_CONFIG } from '../data/portfolioData';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 import { trackEvent } from '../utils/analytics';
 import { CopyButton } from './CopyButton';
 import { PaperPlaneMessageBox } from './PaperPlaneMessageBox';
 
 export function ContactSection() {
   const sampleCampaignUrl = `${CONTACT_CONFIG.siteUrl}/?utm_source=linkedin&utm_medium=social&utm_campaign=portfolio_launch`;
+  const { ref, visible } = useScrollReveal();
 
   return (
     <section
       id="contact"
-      className="relative overflow-hidden border-t border-[var(--border-color)] py-6 sm:py-28 lg:py-32"
+      className="relative border-t border-[var(--border-color)]/70 py-14 sm:py-24 lg:py-28"
     >
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-1/2 h-80 w-[680px] max-w-full -translate-x-1/2 rounded-full opacity-35 blur-3xl"
-        style={{
-          background: 'radial-gradient(ellipse at center, var(--glow-soft) 0%, transparent 72%)',
-        }}
-      />
-
-      <div className="relative mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
-        <div className="flex max-w-4xl flex-col gap-2">
-          <p className="font-mono text-xs font-medium tracking-[0.16em] text-[var(--accent-link)] uppercase">
+        ref={ref}
+        className={`reveal-up ${visible ? 'reveal-visible' : ''} relative mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10`}
+      >
+        <div className="flex max-w-4xl flex-col gap-3">
+          <p className="text-sm font-medium text-[var(--accent-link)]">
             Contact
           </p>
-          <h2 className="font-display text-[clamp(1.75rem,6.5vw,5.25rem)] font-black leading-[1.04] tracking-[-0.04em] text-[var(--text-main)]">
-            Let&apos;s build something.
+          <h2 className="font-display text-[clamp(2rem,5.5vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.03em] text-[var(--text-main)]">
+            Let&apos;s build{' '}
+            <em className="type-italic-accent type-flourish">something.</em>
           </h2>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:mt-12 lg:grid-cols-12 lg:gap-8">
-          {/* Direct Contact Details + Clickable Links + Copy Buttons */}
-          <div className="flex flex-col gap-4 lg:col-span-5">
-            {/* Email Card (mailto: link + CopyButton) */}
-            <div className="flex flex-col gap-2 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 transition-colors hover:border-[var(--border-strong)] sm:p-6">
-              <div className="flex items-center justify-between gap-2 font-mono text-xs text-[var(--text-muted)]">
-                <span>Email {CONTACT_CONFIG.isEmailTodo ? '(TODO: set VITE_CONTACT_EMAIL)' : ''}</span>
+        <div className="mt-10 grid grid-cols-1 gap-10 lg:mt-14 lg:grid-cols-12 lg:gap-12">
+          {/* Calm Hairline-Divided Contact Index */}
+          <div className="flex flex-col divide-y divide-[var(--border-color)]/75 border-y border-[var(--border-color)]/75 lg:col-span-5 lg:self-start">
+            {/* Email Row */}
+            <div className="flex flex-col gap-2 py-5">
+              <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+                <span>Email</span>
                 <Mail className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <a
                   href={`mailto:${CONTACT_CONFIG.email}`}
-                  className="font-display text-base font-bold text-[var(--accent-link)] underline-offset-4 hover:underline break-all sm:text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
+                  className="editorial-link font-display text-lg font-medium text-[var(--accent-link)] break-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
                 >
                   {CONTACT_CONFIG.email}
                 </a>
@@ -54,19 +52,25 @@ export function ContactSection() {
                   onCopied={() => trackEvent('copy_contact_detail', { target: 'email' })}
                 />
               </div>
+
+              {CONTACT_CONFIG.isEmailTodo && (
+                <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                  TODO: set VITE_CONTACT_EMAIL
+                </p>
+              )}
             </div>
 
-            {/* Phone Card (clickable international tel: link + CopyButton) */}
-            <div className="flex flex-col gap-2 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 transition-colors hover:border-[var(--border-strong)] sm:p-6">
-              <div className="flex items-center justify-between gap-2 font-mono text-xs text-[var(--text-muted)]">
-                <span>Phone {CONTACT_CONFIG.isPhoneTodo ? '(TODO: set VITE_CONTACT_PHONE_HREF)' : ''}</span>
+            {/* Phone Row */}
+            <div className="flex flex-col gap-2 py-5">
+              <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+                <span>Phone</span>
                 <Phone className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <a
                   href={`tel:${CONTACT_CONFIG.phoneHref}`}
-                  className="font-display text-base font-bold text-[var(--accent-link)] underline-offset-4 hover:underline sm:text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
+                  className="editorial-link font-display text-lg font-medium text-[var(--accent-link)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
                 >
                   {CONTACT_CONFIG.phoneDisplay}
                 </a>
@@ -77,12 +81,18 @@ export function ContactSection() {
                   onCopied={() => trackEvent('copy_contact_detail', { target: 'phone' })}
                 />
               </div>
+
+              {CONTACT_CONFIG.isPhoneTodo && (
+                <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                  TODO: set VITE_CONTACT_PHONE_HREF
+                </p>
+              )}
             </div>
 
-            {/* GitHub Card */}
-            <div className="flex flex-col gap-2 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 transition-colors hover:border-[var(--border-strong)] sm:p-6">
-              <div className="flex items-center justify-between gap-2 font-mono text-xs text-[var(--text-muted)]">
-                <span>GitHub {CONTACT_CONFIG.isGithubTodo ? '(TODO: set VITE_GITHUB_URL)' : ''}</span>
+            {/* GitHub Row */}
+            <div className="flex flex-col gap-2 py-5">
+              <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+                <span>GitHub</span>
                 <ArrowUpRight className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
               </div>
 
@@ -91,7 +101,7 @@ export function ContactSection() {
                   href={CONTACT_CONFIG.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-display text-base font-bold text-[var(--accent-link)] underline-offset-4 hover:underline break-all sm:text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
+                  className="editorial-link font-display text-lg font-medium text-[var(--accent-link)] break-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
                 >
                   {CONTACT_CONFIG.githubUrl}
                 </a>
@@ -102,18 +112,18 @@ export function ContactSection() {
                   onCopied={() => trackEvent('copy_contact_detail', { target: 'github' })}
                 />
               </div>
+
+              {CONTACT_CONFIG.isGithubTodo && (
+                <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                  TODO: set VITE_GITHUB_URL
+                </p>
+              )}
             </div>
 
-            {/* Share & Campaign UTM Snippet Card with CopyButton */}
-            <div className="flex flex-col gap-2 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 sm:p-6">
-              <div className="flex items-center justify-between gap-2 font-mono text-xs text-[var(--text-muted)]">
-                <span>Campaign Share URL</span>
-                <Code2 className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
-              </div>
-              <pre className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-input)] p-3 font-mono text-[11px] leading-relaxed text-[var(--text-main)]">
-                <code>{sampleCampaignUrl}</code>
-              </pre>
-              <div className="flex justify-end">
+            {/* Share URL Row */}
+            <div className="flex flex-col gap-3 py-5">
+              <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+                <span>Campaign share link</span>
                 <CopyButton
                   text={sampleCampaignUrl}
                   label="Copy link"
@@ -121,6 +131,9 @@ export function ContactSection() {
                   onCopied={() => trackEvent('copy_contact_detail', { target: 'share_url' })}
                 />
               </div>
+              <pre className="rounded-lg border border-[var(--border-color)]/70 bg-[var(--bg-surface)] px-3.5 py-2.5 font-mono text-[11px] leading-relaxed text-[var(--text-main)]">
+                <code>{sampleCampaignUrl}</code>
+              </pre>
             </div>
           </div>
 

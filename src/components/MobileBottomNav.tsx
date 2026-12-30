@@ -68,14 +68,14 @@ export function MobileBottomNav() {
               href={dest.href}
               onClick={() => setActiveId(dest.id)}
               aria-current={isActive ? 'location' : undefined}
-              className={`flex min-h-[48px] flex-col items-center justify-center gap-2 rounded-full px-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
+              className={`flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-lg px-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
                 isActive
-                  ? 'bg-[var(--btn-primary)] text-[var(--btn-primary-text)] shadow-md'
-                  : 'text-[var(--accent-link)] hover:text-[var(--text-main)]'
+                  ? 'bg-[var(--btn-primary)] text-[var(--btn-primary-text)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
               }`}
             >
               <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
-              <span className="font-mono text-[11px] font-medium leading-none">
+              <span className="text-[11px] font-medium leading-none">
                 {dest.label}
               </span>
             </a>

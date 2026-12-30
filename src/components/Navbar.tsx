@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
+import { SymbioteThemeToggle } from './SymbioteThemeToggle';
 
 const NAV_LINKS = [
+  { label: 'About', href: '#about' },
   { label: 'Toolkit', href: '#toolkit' },
   { label: 'Projects', href: '#projects' },
   { label: 'Process', href: '#process' },
@@ -12,14 +14,12 @@ const NAV_LINKS = [
 interface NavbarProps {
   themeMode: 'dark' | 'light';
   onToggleTheme: () => void;
-  onOpenSearch: () => void;
   onNavigateHomeSection: (href: string) => void;
 }
 
 export function Navbar({
   themeMode,
   onToggleTheme,
-  onOpenSearch,
   onNavigateHomeSection,
 }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -85,34 +85,29 @@ export function Navbar({
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-surface)]/95 backdrop-blur-md transition-shadow duration-200 ${
-        isScrolled ? 'shadow-[0_10px_30px_-10px_var(--glow-soft)]' : ''
+      className={`sticky top-0 z-40 border-b bg-[var(--bg-page)]/92 backdrop-blur-md transition-[border-color,box-shadow] duration-200 ${
+        isScrolled
+          ? 'border-[var(--border-color)] shadow-[0_8px_24px_-16px_rgba(0,0,0,0.45)]'
+          : 'border-[var(--border-color)]/50'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:px-10">
-        {/* Clickable Logo linking to homepage */}
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+        {/* Zone 1: Clean single-line display wordmark */}
         <a
           href="/"
           onClick={(e) => {
             e.preventDefault();
             handleLinkClick('#top');
           }}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-2 font-display text-sm font-extrabold tracking-tight text-[var(--text-main)] whitespace-nowrap shrink-0 hover:opacity-85 sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          className="inline-flex min-h-[44px] items-center font-display text-lg font-semibold tracking-[-0.02em] text-[var(--text-main)] whitespace-nowrap shrink-0 hover:text-[var(--accent-link)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
         >
-          <img
-            src="/favicon-32x32.png"
-            alt=""
-            width={24}
-            height={24}
-            className="h-6 w-6 rounded-md"
-          />
-          <span>SOHAN JANA</span>
+          <span>Sohan Jana</span>
         </a>
 
-        {/* Desktop navigation links */}
+        {/* Zone 2: Clean typographic links with animated hairline underline */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-4 text-sm font-medium text-[var(--accent-link)] lg:gap-6"
+          className="hidden md:flex items-center gap-6 text-sm font-medium text-[var(--text-muted)] lg:gap-8"
         >
           {NAV_LINKS.map((link) => (
             <a
@@ -122,38 +117,19 @@ export function Navbar({
                 e.preventDefault();
                 handleLinkClick(link.href);
               }}
-              className="rounded-full px-2 py-2 transition-colors duration-150 hover:bg-[var(--btn-secondary-bg)] hover:text-[var(--text-main)] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              className="editorial-link py-2 transition-colors duration-150 hover:text-[var(--text-main)] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
             >
               {link.label}
             </a>
           ))}
         </nav>
 
-        {/* Actions: Search + Dark/Light toggle + CTA + Mobile Hamburger */}
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            aria-label="Search site"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--btn-secondary-bg)] px-3 text-[var(--text-main)] hover:border-[var(--border-strong)] hover:bg-[var(--btn-secondary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-          >
-            <Search className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
-            <span className="hidden lg:inline font-mono text-xs font-medium">Search</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={themeMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            aria-pressed={themeMode === 'dark'}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--btn-secondary-bg)] text-[var(--text-main)] hover:border-[var(--border-strong)] hover:bg-[var(--btn-secondary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-          >
-            {themeMode === 'light' ? (
-              <Moon className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
-            ) : (
-              <Sun className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
-            )}
-          </button>
+        {/* Zone 3: Symbiote theme toggle + primary CTA + mobile menu */}
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <SymbioteThemeToggle
+            themeMode={themeMode}
+            onToggleTheme={onToggleTheme}
+          />
 
           <a
             href="#contact"
@@ -161,7 +137,7 @@ export function Navbar({
               e.preventDefault();
               handleLinkClick('#contact');
             }}
-            className="hidden sm:inline-flex min-h-[44px] items-center justify-center rounded-full cherry-pill-btn px-5 py-2 font-mono text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+            className="hidden sm:inline-flex min-h-[44px] items-center justify-center rounded-lg cherry-pill-btn px-5 py-2 text-sm font-semibold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-page)]"
           >
             Let&apos;s build
           </a>
@@ -173,7 +149,7 @@ export function Navbar({
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--btn-secondary-bg)] text-[var(--text-main)] transition-colors duration-150 hover:bg-[var(--btn-secondary-hover)] md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-[var(--border-color)] text-[var(--text-main)] transition-colors hover:bg-[var(--btn-secondary-bg)] md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -189,9 +165,9 @@ export function Navbar({
           id="mobile-nav-drawer"
           ref={mobileDrawerRef}
           aria-label="Mobile navigation"
-          className="border-t border-[var(--border-color)] bg-[var(--bg-surface)] p-4 md:hidden"
+          className="border-t border-[var(--border-color)] bg-[var(--bg-page)] px-4 py-4 md:hidden"
         >
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col divide-y divide-[var(--border-color)]/60">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
@@ -200,31 +176,22 @@ export function Navbar({
                   e.preventDefault();
                   handleLinkClick(link.href);
                 }}
-                className="flex min-h-[48px] items-center rounded-full border border-transparent px-4 text-base font-medium text-[var(--text-main)] transition-colors hover:border-[var(--border-color)] hover:bg-[var(--btn-secondary-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                className="flex min-h-[48px] items-center font-display text-lg font-medium text-[var(--text-main)] hover:text-[var(--accent-link)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               >
                 {link.label}
               </a>
             ))}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenSearch();
-              }}
-              className="flex min-h-[48px] items-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--bg-page)] px-4 text-left text-base font-medium text-[var(--accent-link)] hover:border-[var(--border-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-            >
-              <Search className="h-4 w-4" aria-hidden="true" />
-              <span>Search portfolio</span>
-            </button>
+          </div>
+          <div className="mt-4">
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 toggleBtnRef.current?.focus();
               }}
-              className="flex min-h-[48px] items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--btn-secondary-bg)] px-4 font-mono text-xs font-medium text-[var(--text-main)] hover:bg-[var(--btn-secondary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              className="flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[var(--border-color)] px-4 text-sm text-[var(--text-muted)] hover:text-[var(--text-main)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             >
-              Close menu (Esc)
+              Close menu
             </button>
           </div>
         </nav>

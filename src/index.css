@@ -2,8 +2,8 @@
 @import "../public/themes/cherry-cola-theme.css";
 
 @theme {
-  --font-display: "Unbounded", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -76,7 +76,12 @@
   h3,
   h4 {
     font-family: var(--font-display);
+    font-optical-sizing: auto;
     text-wrap: balance;
+  }
+
+  html[data-theme="dark"] body {
+    letter-spacing: 0.008em;
   }
 }
 
@@ -162,33 +167,518 @@
 }
 
 .hero-moving-gradient {
-  background-image: linear-gradient(
-    110deg,
-    var(--hero-grad-1) 0%,
-    var(--hero-grad-2) 32%,
-    var(--hero-grad-3) 64%,
-    var(--hero-grad-1) 100%
-  );
-  background-size: 240% 240%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: gradientShift 7s ease-in-out infinite;
+  color: var(--text-main);
 }
 
+/* Clean primary button with smooth symbiote liquid-fill sweep on hover */
 .cherry-pill-btn {
-  background: linear-gradient(135deg, var(--btn-primary) 0%, var(--border-color) 100%);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--btn-primary);
   color: var(--btn-primary-text);
-  box-shadow: 0 8px 24px -8px var(--glow-soft);
+  border: 1px solid transparent;
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.28);
+  transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 160ms cubic-bezier(0.34, 1.45, 0.5, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cherry-pill-btn::before {
+  content: "";
+  position: absolute;
+  left: -18%;
+  right: -18%;
+  bottom: -155%;
+  height: 190%;
+  border-radius: 46% 54% 48% 52% / 44% 48% 52% 56%;
+  background: radial-gradient(circle at 50% 45%, var(--border-color) 0%, var(--btn-primary-hover) 68%);
+  opacity: 0.92;
+  z-index: -1;
+  transform: translate3d(0, 0, 0) rotate(0deg);
+  transition: transform 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 540ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.cherry-pill-btn:hover:not(:disabled)::before {
+  transform: translate3d(0, -68%, 0) rotate(8deg);
+  border-radius: 52% 48% 46% 54% / 50% 46% 54% 50%;
 }
 
 .cherry-pill-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--btn-primary-hover) 0%, var(--btn-primary) 100%);
-  box-shadow: 0 12px 30px -6px var(--glow-soft);
+  box-shadow: 0 8px 22px -6px var(--glow-soft);
+}
+
+.cherry-pill-btn:active:not(:disabled) {
+  transform: scale(0.965);
+}
+
+/* Editorial sliding hairline underline with elastic ink-stretch settle */
+.editorial-link {
+  position: relative;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 1.5px;
+  border-radius: 9999px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 320ms cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+
+.editorial-link:hover::after,
+.editorial-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Symbiote smooth project frame reveal on hover */
+.symbiote-card-frame {
+  transition: border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .symbiote-card-frame {
+  border-color: var(--border-strong);
+  box-shadow:
+    -4px -3px 0 -1px color-mix(in srgb, var(--btn-primary) 42%, transparent),
+    4px 3px 0 -1px color-mix(in srgb, var(--accent-link) 28%, transparent),
+    0 18px 42px -20px var(--glow-soft);
+  transform: translate3d(0, -2px, 0);
+}
+
+/* Liquid symbiote node indicator along Process timeline */
+.symbiote-progress-node {
+  transition: left 560ms cubic-bezier(0.34, 1.38, 0.5, 1),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Spider-Verse Ben-Day halftone shading (subtle Cherry Cola tint) */
+.halftone-corner {
+  background-image: radial-gradient(circle, var(--accent-link) 1.3px, transparent 1.5px);
+  background-size: 11px 11px;
+  -webkit-mask-image: radial-gradient(circle at top right, #000 0%, transparent 72%);
+  mask-image: radial-gradient(circle at top right, #000 0%, transparent 72%);
+}
+
+/* Subtle Spider-Verse chromatic print-split micro-glitch on hover */
+@keyframes chromaticSplit {
+  0% {
+    text-shadow: 0 0 0 transparent, 0 0 0 transparent;
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    text-shadow: -2.5px 0 0 rgba(212, 25, 60, 0.85), 2.5px 0 0 rgba(255, 231, 234, 0.55);
+    transform: translate3d(1px, -0.5px, 0);
+  }
+  50% {
+    text-shadow: 2px 0 0 rgba(212, 25, 60, 0.7), -2px 0 0 rgba(255, 107, 122, 0.6);
+    transform: translate3d(-1px, 0.5px, 0);
+  }
+  75% {
+    text-shadow: -1.5px 0 0 rgba(255, 107, 122, 0.6), 1.5px 0 0 rgba(255, 231, 234, 0.45);
+    transform: translate3d(0.5px, 0, 0);
+  }
+  100% {
+    text-shadow: 0 0 0 transparent, 0 0 0 transparent;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.chromatic-hover:hover {
+  animation: chromaticSplit 340ms steps(4, end) 1;
+}
+
+/* Hanging web pendulum swing on creator card hover/focus */
+@keyframes webPendulum {
+  0% { transform: rotate(0deg); }
+  20% { transform: rotate(2.4deg); }
+  45% { transform: rotate(-1.9deg); }
+  70% { transform: rotate(1.1deg); }
+  88% { transform: rotate(-0.5deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.web-pendulum {
+  transform-origin: 50% -42px;
+}
+
+.group:hover .web-pendulum,
+.group:focus-visible .web-pendulum {
+  animation: webPendulum 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Spider-Sense radial zigzag burst */
+@keyframes spiderSensePulse {
+  0% {
+    transform: translateX(-50%) scale(0.84);
+    opacity: 0;
+  }
+  30% {
+    transform: translateX(-50%) scale(1.06);
+    opacity: 1;
+  }
+  65% {
+    transform: translateX(-50%) scale(0.98);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translateX(-50%) scale(1.12);
+    opacity: 0;
+  }
+}
+
+.spider-sense-burst {
+  animation: spiderSensePulse 880ms steps(12, end) 1 forwards;
+}
+
+/* Spider-Verse "on twos" stepped micro-motion utility (decorative accents only) */
+.spider-on-twos {
+  animation-timing-function: steps(12, end);
+  transition-timing-function: steps(4, end);
+}
+
+/* CMYK / Cherry-Cola misaligned print-plate frame offset on Creator card hover */
+.group:hover .web-pendulum,
+.group:focus-visible .web-pendulum {
+  box-shadow:
+    -4px -3px 0 -1px color-mix(in srgb, var(--btn-primary) 45%, transparent),
+    4px 3px 0 -1px color-mix(in srgb, var(--accent-link) 32%, transparent),
+    0 22px 48px -18px var(--glow-soft);
+}
+
+/* Fast Spider-Verse Ben-Day halftone dot ink wipe for modal reveal */
+@keyframes halftoneWipe {
+  0% {
+    opacity: 0.92;
+    transform: translate3d(-6%, 0, 0) scale(1.06);
+    -webkit-mask-position: 0% 50%;
+    mask-position: 0% 50%;
+  }
+  45% {
+    opacity: 0.68;
+    transform: translate3d(0, 0, 0) scale(1.01);
+    -webkit-mask-position: 50% 50%;
+    mask-position: 50% 50%;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(4%, 0, 0) scale(1);
+    -webkit-mask-position: 100% 50%;
+    mask-position: 100% 50%;
+  }
+}
+
+.halftone-wipe-overlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(circle, var(--btn-primary) 2.2px, transparent 2.5px),
+    radial-gradient(circle, var(--accent-link) 1.4px, transparent 1.7px);
+  background-size: 14px 14px, 14px 14px;
+  background-position: 0 0, 7px 7px;
+  -webkit-mask-image: linear-gradient(108deg, transparent 0%, #000 32%, #000 68%, transparent 100%);
+  mask-image: linear-gradient(108deg, transparent 0%, #000 32%, #000 68%, transparent 100%);
+  -webkit-mask-size: 240% 100%;
+  mask-size: 240% 100%;
+  animation: halftoneWipe 360ms steps(8, end) 1 forwards;
+}
+
+/* Spider-Verse dimensional collider portal rings (Hero backdrop) */
+@keyframes portalSpinCW {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes portalSpinCCW {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+.portal-ring-outer {
+  animation: portalSpinCW 38s linear infinite;
+  will-change: transform;
+}
+
+.portal-ring-inner {
+  animation: portalSpinCCW 22s steps(36, end) infinite;
+  will-change: transform;
+}
+
+.portal-ring-tilt {
+  animation: portalSpinCW 54s linear infinite;
+  opacity: 0.34;
+}
+
+/* Comic onomatopoeia sound-effect pop (THWIP!, ZAP!, SNAP!) */
+@keyframes comicPopBurst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -35%) rotate(calc(var(--pop-rot, 0deg) - 6deg)) scale(calc(var(--pop-scale, 1) * 0.45));
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -56%) rotate(var(--pop-rot, 0deg)) scale(calc(var(--pop-scale, 1) * 1.18));
+  }
+  58% {
+    opacity: 1;
+    transform: translate(-50%, -74%) rotate(calc(var(--pop-rot, 0deg) + 2deg)) scale(var(--pop-scale, 1));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -104%) rotate(var(--pop-rot, 0deg)) scale(calc(var(--pop-scale, 1) * 0.92));
+  }
+}
+
+.comic-pop-word {
+  color: var(--text-main);
+  text-shadow:
+    -2.5px 2px 0 var(--btn-primary),
+    2.5px -1.5px 0 color-mix(in srgb, var(--accent-link) 75%, transparent),
+    0 10px 26px var(--glow-soft);
+  -webkit-text-stroke: 1px var(--bg-page);
+  animation: comicPopBurst 760ms steps(8, end) 1 forwards;
+}
+
+/* Viewport-edge Spider-Sense impulse vignette flash */
+@keyframes spiderSenseEdgeFlash {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  42% { opacity: 0.45; }
+  66% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+.spider-sense-edge {
+  animation: spiderSenseEdgeFlash 720ms steps(6, end) 1 forwards;
+}
+
+/* Pointer-tracked 3D card tilt + Lens HUD corner brackets + halftone sheen */
+.spidey-tilt-card {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --sheen-x: 50%;
+  --sheen-y: 50%;
+  transform-style: preserve-3d;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .spidey-tilt-card {
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translate3d(0, -3px, 0);
+}
+
+.card-halftone-sheen {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  opacity: 0;
+  background-image:
+    radial-gradient(
+      circle at var(--sheen-x) var(--sheen-y),
+      color-mix(in srgb, var(--accent-link) 22%, transparent) 0%,
+      transparent 48%
+    ),
+    radial-gradient(circle, color-mix(in srgb, var(--text-main) 14%, transparent) 1px, transparent 1.3px);
+  background-size: 100% 100%, 10px 10px;
+  transition: opacity 280ms ease;
+}
+
+.group:hover .card-halftone-sheen {
+  opacity: 1;
+}
+
+.hud-bracket {
+  pointer-events: none;
+  position: absolute;
+  z-index: 25;
+  width: 14px;
+  height: 14px;
+  border-color: var(--accent-link);
+  opacity: 0;
+  transition: transform 260ms cubic-bezier(0.34, 1.4, 0.5, 1), opacity 200ms ease;
+}
+
+.hud-bracket-tl {
+  top: 8px;
+  left: 8px;
+  border-top: 2px solid var(--accent-link);
+  border-left: 2px solid var(--accent-link);
+  transform: translate3d(-6px, -6px, 0);
+}
+
+.hud-bracket-tr {
+  top: 8px;
+  right: 8px;
+  border-top: 2px solid var(--accent-link);
+  border-right: 2px solid var(--accent-link);
+  transform: translate3d(6px, -6px, 0);
+}
+
+.hud-bracket-bl {
+  bottom: 8px;
+  left: 8px;
+  border-bottom: 2px solid var(--accent-link);
+  border-left: 2px solid var(--accent-link);
+  transform: translate3d(-6px, 6px, 0);
+}
+
+.hud-bracket-br {
+  bottom: 8px;
+  right: 8px;
+  border-bottom: 2px solid var(--accent-link);
+  border-right: 2px solid var(--accent-link);
+  transform: translate3d(6px, 6px, 0);
+}
+
+.group:hover .hud-bracket {
+  opacity: 0.92;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Smooth scroll-triggered editorial reveal */
+.reveal-up {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-up.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Staggered hero entrance */
+.hero-stagger-1 {
+  animation: heroRise 480ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+.hero-stagger-2 {
+  animation: heroRise 560ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+}
+.hero-stagger-3 {
+  animation: heroRise 560ms cubic-bezier(0.22, 1, 0.36, 1) 190ms both;
+}
+.hero-stagger-4 {
+  animation: heroRise 560ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
+}
+
+/* Smooth CSS-grid FAQ accordion */
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.faq-panel-inner {
+  overflow: hidden;
+}
+
+/* Venom symbiote metaball staggered trail physics */
+.symbiote-blob-lead {
+  transition: cx 420ms cubic-bezier(0.34, 1.45, 0.5, 1), r 260ms ease;
+}
+
+.symbiote-blob-mid {
+  transition: cx 560ms cubic-bezier(0.22, 1, 0.36, 1) 40ms, r 300ms ease;
+}
+
+.symbiote-blob-tail {
+  transition: cx 690ms cubic-bezier(0.22, 1, 0.36, 1) 85ms, r 320ms ease;
+}
+
+.symbiote-toggle:hover .symbiote-blob-lead {
+  r: 15px;
+}
+
+/* Editorial typography: baseline clip-mask rise */
+@keyframes typeMaskRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 108%, 0);
+    clip-path: inset(0 0 100% 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(-12% 0 -16% 0);
+  }
+}
+
+.type-mask-reveal {
+  display: inline-block;
+  animation: typeMaskRise 680ms cubic-bezier(0.16, 1, 0.3, 1) 90ms both;
+}
+
+/* Editorial optical italic hover breathing (Fraunces variable axes) */
+.type-italic-accent {
+  display: inline-block;
+  font-style: italic;
+  color: var(--accent-link);
+  transition: letter-spacing 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms ease;
+}
+
+.type-italic-accent:hover {
+  letter-spacing: 0.015em;
+  transform: skewX(-3deg);
+}
+
+/* Drawn editorial underline flourish synced with scroll reveal */
+.type-flourish {
+  position: relative;
+  display: inline-block;
+}
+
+.type-flourish::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.04em;
+  height: 0.055em;
+  min-height: 2px;
+  border-radius: 9999px;
+  background-color: var(--accent-link);
+  opacity: 0.72;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 640ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
+}
+
+.reveal-visible .type-flourish::after,
+.type-flourish.flourish-active::after {
+  transform: scaleX(1);
 }
 
 .animate-marquee {
-  animation: marqueeScroll 24s linear infinite;
+  animation: marqueeScroll 34s linear infinite;
+}
+
+.marquee-wrap:hover .animate-marquee,
+.marquee-wrap:focus-within .animate-marquee {
+  animation-play-state: paused;
 }
 
 .animate-caret {
@@ -200,7 +690,7 @@
 }
 
 .animate-hero-rise {
-  animation: heroRise 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: heroRise 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-shimmer {
@@ -438,6 +928,12 @@
     background-position: 25% 50%;
   }
 
+  .reveal-up,
+  .type-mask-reveal,
+  .hero-stagger-1,
+  .hero-stagger-2,
+  .hero-stagger-3,
+  .hero-stagger-4,
   .skeleton-shimmer,
   .animate-marquee,
   .animate-caret,
@@ -459,6 +955,52 @@
   .animate-share-glow {
     animation: none !important;
     transform: none !important;
+    opacity: 1 !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+
+  .type-flourish::after {
+    transform: scaleX(1) !important;
+    transition: none !important;
+  }
+
+  .symbiote-blob-lead,
+  .symbiote-blob-mid,
+  .symbiote-blob-tail,
+  .symbiote-card-frame,
+  .symbiote-progress-node,
+  .cherry-pill-btn::before,
+  .faq-panel {
+    transition: none !important;
+  }
+
+  .chromatic-hover:hover,
+  .group:hover .web-pendulum,
+  .group:focus-visible .web-pendulum,
+  .spider-sense-burst,
+  .halftone-wipe-overlay,
+  .portal-ring-outer,
+  .portal-ring-inner,
+  .portal-ring-tilt,
+  .comic-pop-word,
+  .spider-sense-edge {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .group:hover .spidey-tilt-card {
+    transform: none !important;
+  }
+
+  .halftone-wipe-overlay,
+  .comic-pop-word,
+  .spider-sense-edge {
+    display: none !important;
+  }
+
+  .cherry-pill-btn::before {
+    display: none !important;
   }
 
   .animate-check-draw {
