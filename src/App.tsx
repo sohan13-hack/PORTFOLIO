@@ -15,14 +15,23 @@ import { ProjectsSection } from './components/ProjectsSection';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { SmoothCursor } from './components/SmoothCursor';
 import { ComicPopLayer } from './components/ComicPopLayer';
+import { ComicPrintOverlay } from './components/ComicPrintOverlay';
+import { DimensionGlitchOverlay } from './components/DimensionGlitchOverlay';
+import { FooterWebHammock } from './components/FooterWebHammock';
 import { HangingSpiderScroll } from './components/HangingSpiderScroll';
+import { IssueTickerBand } from './components/IssueTickerBand';
+import { MagneticButtons } from './components/MagneticButtons';
+import { ParallaxComicShards } from './components/ParallaxComicShards';
 import { SpiderScrollChapters } from './components/SpiderScrollChapters';
 import { SpiderSenseBorder } from './components/SpiderSenseBorder';
+import { SpideyMovesModal } from './components/SpideyMovesModal';
 import { TerminalIntro } from './components/TerminalIntro';
 import { ToolkitSection } from './components/ToolkitSection';
 import { VenomStrikeCanvas } from './components/VenomStrikeCanvas';
+import { WebDivider } from './components/WebDivider';
 import { WebLabSection } from './components/WebLabSection';
 import { WebShootCanvas } from './components/WebShootCanvas';
+import { WebSparksCanvas } from './components/WebSparksCanvas';
 import { WebTetherCanvas } from './components/WebTetherCanvas';
 import { LAST_UPDATED_DATE, ProjectItem } from './data/portfolioData';
 import {
@@ -63,11 +72,31 @@ function getInitialTheme(): 'dark' | 'light' {
 export default function App() {
   const [showIntro, setShowIntro] = useState(true);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [movesOpen, setMovesOpen] = useState(false);
   const [themeMode, setThemeMode] = useState<'dark' | 'light'>(getInitialTheme);
   const [consent, setConsent] = useState<CookieConsentStatus>(() => getCookieConsent());
   const [route, setRoute] = useState<ActiveRoute>(() =>
     typeof window !== 'undefined' ? resolveRoute(window.location.pathname) : 'home'
   );
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target;
+      if (
+        target instanceof Element &&
+        target.closest('input, textarea, select, [contenteditable="true"]')
+      ) {
+        return;
+      }
+      if (e.key === '?') {
+        e.preventDefault();
+        setMovesOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const currentYear = new Date().getFullYear();
 
@@ -204,11 +233,16 @@ export default function App() {
         trailOpacity={0.22}
         velocityScale={false}
       />
+      <ParallaxComicShards />
+      <ComicPrintOverlay />
       <SpiderSenseBorder />
+      <WebSparksCanvas />
       <WebTetherCanvas />
       <WebShootCanvas />
       <VenomStrikeCanvas />
       <ComicPopLayer />
+      <DimensionGlitchOverlay />
+      <MagneticButtons />
       <HangingSpiderScroll />
       {route === 'home' && <SpiderScrollChapters />}
 
@@ -235,20 +269,28 @@ export default function App() {
           onGoHome={handleReturnHome}
         />
       ) : (
-        <main id="main-content" className="flex flex-col gap-6 md:gap-0">
+        <main id="main-content" className="relative z-10 flex flex-col gap-6 md:gap-0">
           <Hero />
+          <IssueTickerBand />
           <AboutSection />
+          <WebDivider />
           <ToolkitSection />
+          <WebDivider />
           <ProjectsSection onSelectProject={setSelectedProject} />
+          <WebDivider />
           <ProcessSection />
+          <WebDivider />
           <WebLabSection />
+          <WebDivider />
           <FaqSection />
+          <WebDivider />
           <ContactSection />
         </main>
       )}
 
-      <footer className="border-t border-[var(--border-color)]/70 bg-[var(--bg-surface)]/55 pt-8 pb-24 md:py-10">
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-4 text-xs text-[var(--text-muted)] sm:px-6 lg:px-10">
+      <footer className="group/footer relative overflow-hidden border-t border-[var(--border-color)]/70 bg-[var(--bg-surface)]/55 pt-8 pb-24 md:py-10">
+        <FooterWebHammock />
+        <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col gap-5 px-4 text-xs text-[var(--text-muted)] sm:px-6 lg:px-10">
           <div className="flex flex-wrap items-center gap-2.5">
             <a
               href="/"
@@ -337,6 +379,13 @@ export default function App() {
             >
               Privacy Policy
             </a>
+            <button
+              type="button"
+              onClick={() => setMovesOpen(true)}
+              className="editorial-link py-1 text-[var(--accent-link)] hover:text-[var(--text-main)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
+            >
+              Spidey moves (?)
+            </button>
           </nav>
         </div>
       </footer>
@@ -350,6 +399,7 @@ export default function App() {
         onOpenPrivacy={() => navigateToTarget('/privacy')}
       />
       <ProjectPreviewModal project={selectedProject} onClose={handleCloseModal} />
+      <SpideyMovesModal open={movesOpen} onClose={() => setMovesOpen(false)} />
     </div>
   );
 }

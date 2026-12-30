@@ -92,37 +92,123 @@ export function HangingSpiderScroll() {
           }}
         />
 
-        {/* Interactive hanging spider emblem button (min 44x44px target) */}
+        {/* Interactive hanging Spider-Man button (min 44x44px target) */}
         <button
           type="button"
           onClick={handleBackToTop}
           tabIndex={isVisible ? 0 : -1}
           aria-label="Back to top"
-          title="Back to top"
-          className="pointer-events-auto group -mt-2 flex h-11 w-11 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-link)]"
+          title="Zip back to top"
+          className="pointer-events-auto group -mt-2 flex h-16 w-12 items-start justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-link)]"
         >
-          <span className="spider-on-twos relative flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-page)]/90 shadow-[0_6px_18px_-6px_var(--glow-soft)] backdrop-blur-sm transition-transform duration-200 group-hover:scale-110 group-hover:border-[var(--btn-primary)]">
+          <span className="spider-on-twos relative flex h-14 w-11 items-start justify-center transition-transform duration-200 group-hover:scale-110 group-hover:-translate-y-0.5 drop-shadow-[0_8px_16px_var(--glow-soft)]">
             <svg
-              viewBox="0 0 24 24"
-              className="h-4.5 w-4.5 text-[var(--accent-link)] transition-colors duration-200 group-hover:text-[var(--text-main)]"
+              viewBox="0 0 48 68"
+              className="h-14 w-11 overflow-visible"
               fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
               aria-hidden="true"
             >
-              {/* Minimal geometric spider emblem */}
-              <ellipse cx="12" cy="14" rx="2.6" ry="3.4" fill="currentColor" stroke="none" />
-              <circle cx="12" cy="9.2" r="1.7" fill="currentColor" stroke="none" />
-              <path d="M9.8 10.6 6.2 7.4 4.8 4.8" />
-              <path d="M14.2 10.6 17.8 7.4 19.2 4.8" />
-              <path d="M9.4 12.2 5.4 10.4 3.8 12" />
-              <path d="M14.6 12.2 18.6 10.4 20.2 12" />
-              <path d="M9.4 14.2 5.6 15.8 4.4 18.2" />
-              <path d="M14.6 14.2 18.4 15.8 19.6 18.2" />
-              <path d="M10.2 16 7.4 18.8 6.8 21" />
-              <path d="M13.8 16 16.6 18.8 17.2 21" />
+              {/* Web knot anchored on top edge of SVG meeting the scroll thread */}
+              <circle cx="24" cy="2" r="2" fill="var(--text-main)" />
+              <line x1="24" y1="2" x2="24" y2="28" stroke="var(--text-main)" strokeWidth="1.2" strokeOpacity="0.85" />
+
+              {/* Bent legs hooked upward around the silk line */}
+              <path
+                d="M20 26 L13 15 L22 9"
+                stroke="#2b010b"
+                strokeWidth="6.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M20 26 L13 15 L22 9"
+                stroke="var(--btn-primary)"
+                strokeWidth="3.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray="6 5"
+              />
+              <path
+                d="M28 26 L35 16 L26 11"
+                stroke="#2b010b"
+                strokeWidth="6.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M28 26 L35 16 L26 11"
+                stroke="var(--btn-primary)"
+                strokeWidth="3.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray="6 5"
+              />
+
+              {/* Upside-down boots / feet */}
+              <ellipse cx="22.5" cy="8.5" rx="3.5" ry="2.2" fill="var(--btn-primary)" stroke="#2b010b" strokeWidth="1" />
+              <ellipse cx="25.5" cy="11" rx="3.5" ry="2.2" fill="var(--btn-primary)" stroke="#2b010b" strokeWidth="1" />
+
+              {/* Upside-down torso (tucked shoulders downward) */}
+              <path
+                d="M17 26 Q24 22 31 26 L33 41 Q24 44 15 41 Z"
+                fill="#2b010b"
+                stroke="#2b010b"
+                strokeWidth="1.2"
+                strokeLinejoin="round"
+              />
+              {/* Crimson chest stripe */}
+              <path d="M20 26 Q24 24 28 26 L29 41 Q24 43 19 41 Z" fill="var(--btn-primary)" />
+              {/* Mini spider emblem on chest */}
+              <ellipse cx="24" cy="34" rx="1.6" ry="2.4" fill="#2b010b" />
+
+              {/* Left arm holding close / crossed */}
+              <path
+                d="M16 39 Q10 45 14 52"
+                stroke="var(--btn-primary)"
+                strokeWidth="4.4"
+                strokeLinecap="round"
+              />
+              <circle cx="14.5" cy="53" r="2.6" fill="var(--btn-primary)" stroke="#2b010b" strokeWidth="0.9" />
+
+              {/* Right arm extended downward with cheeky wave/thwip */}
+              <path
+                d="M32 39 Q39 45 36 53"
+                stroke="var(--btn-primary)"
+                strokeWidth="4.4"
+                strokeLinecap="round"
+              />
+              <circle cx="35.5" cy="54" r="2.6" fill="var(--btn-primary)" stroke="#2b010b" strokeWidth="0.9" />
+
+              {/* Upside-down Spider-Man head */}
+              <path
+                d="M24 62 C31 62 35 56 34 48 C33 42 29 39 24 39 C19 39 15 42 14 48 C13 56 17 62 24 62 Z"
+                fill="var(--btn-primary)"
+                stroke="#2b010b"
+                strokeWidth="1.5"
+              />
+
+              {/* Subtle mask web lines */}
+              <g stroke="#2b010b" strokeWidth="0.7" strokeOpacity="0.45">
+                <line x1="24" y1="39" x2="24" y2="62" />
+                <path d="M15 49 Q24 46 33 49" />
+                <path d="M16 55 Q24 53 32 55" />
+              </g>
+
+              {/* Upside-down expressive white mask eyes */}
+              <path
+                d="M16.5 52 Q20 50.5 22.8 46.8 Q19 45 16.5 47.8 Q15.3 49.8 16.5 52 Z"
+                fill="#ffe7ea"
+                stroke="#2b010b"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M31.5 52 Q28 50.5 25.2 46.8 Q29 45 31.5 47.8 Q32.7 49.8 31.5 52 Z"
+                fill="#ffe7ea"
+                stroke="#2b010b"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
             </svg>
           </span>
         </button>

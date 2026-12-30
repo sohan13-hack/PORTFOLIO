@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { PortalBackdrop } from './PortalBackdrop';
+import { SpideyEyesBadge } from './SpideyEyesBadge';
 
 const ParticleSphereCanvas = lazy(() =>
   import('./ParticleSphereCanvas').then((mod) => ({
@@ -53,6 +54,8 @@ export function Hero() {
                   aria-hidden="true"
                 />
               </a>
+
+              <SpideyEyesBadge />
             </div>
           </div>
 

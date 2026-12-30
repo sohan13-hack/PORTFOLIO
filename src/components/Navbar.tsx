@@ -99,6 +99,10 @@ export function Navbar({
             e.preventDefault();
             handleLinkClick('#top');
           }}
+          onDoubleClick={() => {
+            window.dispatchEvent(new CustomEvent('sohan:dimension-glitch'));
+          }}
+          title="Double-click for dimension glitch"
           className="inline-flex min-h-[44px] items-center font-display text-lg font-semibold tracking-[-0.02em] text-[var(--text-main)] whitespace-nowrap shrink-0 hover:text-[var(--accent-link)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
         >
           <span>Sohan Jana</span>

@@ -1,7 +1,19 @@
 import { useState } from 'react';
 import { PROJECTS, RIBBON_TOOLS } from '../data/portfolioData';
 import { useScrollReveal } from '../hooks/useScrollReveal';
+import {
+  applyPrintMode,
+  getSavedPrintMode,
+  PrintMode,
+} from './ComicPrintOverlay';
+import { GreetingSpiderMan } from './GreetingSpiderMan';
 import { VerletCornerWeb } from './VerletCornerWeb';
+
+const PRINT_MODES: { id: PrintMode; label: string }[] = [
+  { id: 'clean', label: 'Clean' },
+  { id: 'halftone', label: 'Halftone' },
+  { id: 'noir', label: 'Noir' },
+];
 
 const ABOUT_HIGHLIGHTS = [
   { label: 'Focus', value: 'Interactive 3D & creative web experiences' },
@@ -13,6 +25,12 @@ const ABOUT_HIGHLIGHTS = [
 export function AboutSection() {
   const { ref: sectionRef, visible } = useScrollReveal<HTMLElement>(0.12);
   const [cardHovered, setCardHovered] = useState(false);
+  const [printMode, setPrintMode] = useState<PrintMode>(() => getSavedPrintMode());
+
+  const handleSelectPrintMode = (mode: PrintMode) => {
+    setPrintMode(mode);
+    applyPrintMode(mode);
+  };
 
   return (
     <section
@@ -108,9 +126,32 @@ export function AboutSection() {
                     Turning rough curiosity into responsive, interactive websites with real personality — tested directly in the browser until every frame feels right.
                   </p>
 
-                  <div className="flex items-center justify-between border-t border-[var(--border-color)]/60 pt-3 font-mono text-[11px] text-[var(--text-muted)]">
-                    <span>Vibe coder</span>
-                    <span className="text-[var(--accent-link)]">Hover for sense</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-color)]/60 pt-3 font-mono text-[11px] text-[var(--text-muted)]">
+                    <span>Print finish</span>
+                    <div
+                      role="group"
+                      aria-label="Comic print finish"
+                      className="flex items-center gap-2.5"
+                    >
+                      {PRINT_MODES.map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleSelectPrintMode(m.id);
+                          }}
+                          aria-pressed={printMode === m.id}
+                          className={`py-0.5 text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm ${
+                            printMode === m.id
+                              ? 'text-[var(--accent-link)] underline underline-offset-4 font-semibold'
+                              : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
+                          }`}
+                        >
+                          {m.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -122,14 +163,18 @@ export function AboutSection() {
             className={`reveal-up ${visible ? 'reveal-visible' : ''} flex flex-col gap-6 lg:col-span-7`}
             style={{ transitionDelay: '90ms' }}
           >
-            <div className="flex flex-col gap-2.5">
-              <p className="text-sm font-medium text-[var(--accent-link)]">
-                About
-              </p>
-              <h2 className="chromatic-hover font-display text-[clamp(1.85rem,4vw,3.15rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-[var(--text-main)]">
-                Behind the{' '}
-                <em className="type-italic-accent type-flourish">webs.</em>
-              </h2>
+            <div className="flex flex-col gap-4">
+              <GreetingSpiderMan visible={visible} />
+
+              <div className="flex flex-col gap-2">
+                <p className="text-sm font-medium text-[var(--accent-link)]">
+                  About
+                </p>
+                <h2 className="chromatic-hover font-display text-[clamp(1.85rem,4vw,3.15rem)] font-semibold leading-[1.08] tracking-[-0.025em] text-[var(--text-main)]">
+                  Behind the{' '}
+                  <em className="type-italic-accent type-flourish">webs.</em>
+                </h2>
+              </div>
             </div>
 
             <div className="flex max-w-[60ch] flex-col gap-4 text-base leading-[1.72] text-[var(--text-muted)]">

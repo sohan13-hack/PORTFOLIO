@@ -181,6 +181,7 @@
   box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.28);
   transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 160ms cubic-bezier(0.34, 1.45, 0.5, 1),
+    translate 220ms cubic-bezier(0.34, 1.5, 0.5, 1),
     box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -548,6 +549,50 @@
   transform: translate3d(0, 0, 0);
 }
 
+/* Greeting Spider-Man animations (About section) */
+@keyframes spideyWave {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-14deg); }
+  40% { transform: rotate(10deg); }
+  60% { transform: rotate(-12deg); }
+  80% { transform: rotate(6deg); }
+}
+
+@keyframes spideyIdleBob {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -3px, 0); }
+}
+
+@keyframes spideyHop {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  30% { transform: translate3d(0, -8px, 0) scale(1.06); }
+  65% { transform: translate3d(0, 2px, 0) scale(0.97); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes spideyBlink {
+  0%, 44%, 48%, 100% { transform: scaleY(1); }
+  46% { transform: scaleY(0.12); }
+}
+
+.spidey-wave-arm {
+  transform-origin: 54px 52px;
+  animation: spideyWave 2.6s ease-in-out infinite;
+}
+
+.spidey-idle-bob {
+  animation: spideyIdleBob 3.2s ease-in-out infinite;
+}
+
+.spidey-hop {
+  animation: spideyHop 480ms cubic-bezier(0.34, 1.5, 0.5, 1) 1;
+}
+
+.spidey-blink-eyes {
+  transform-origin: 42px 33px;
+  animation: spideyBlink 4.8s ease-in-out infinite;
+}
+
 /* Smooth scroll-triggered editorial reveal */
 .reveal-up {
   opacity: 0;
@@ -676,8 +721,51 @@
   animation: marqueeScroll 34s linear infinite;
 }
 
+.animate-marquee-fast {
+  animation: marqueeScroll 22s linear infinite;
+}
+
+/* Spider-Verse dimensional glitch slice keyframes */
+@keyframes dimensionGlitchFlash {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  45% { opacity: 0.72; }
+  75% { opacity: 0.92; }
+  100% { opacity: 0; }
+}
+
+@keyframes glitchSliceShiftLeft {
+  0% { transform: translate3d(-4%, 0, 0); }
+  50% { transform: translate3d(5%, 0, 0); }
+  100% { transform: translate3d(-2%, 0, 0); }
+}
+
+@keyframes glitchSliceShiftRight {
+  0% { transform: translate3d(5%, 0, 0); }
+  50% { transform: translate3d(-4%, 0, 0); }
+  100% { transform: translate3d(3%, 0, 0); }
+}
+
+.dimension-glitch-layer {
+  animation: dimensionGlitchFlash 440ms steps(6, end) 1 forwards;
+}
+
+.glitch-slice-1 {
+  animation: glitchSliceShiftLeft 440ms steps(5, end) 1 both;
+}
+
+.glitch-slice-2 {
+  animation: glitchSliceShiftRight 440ms steps(4, end) 1 both;
+}
+
+.glitch-slice-3 {
+  animation: glitchSliceShiftLeft 440ms steps(6, end) 1 both;
+}
+
 .marquee-wrap:hover .animate-marquee,
-.marquee-wrap:focus-within .animate-marquee {
+.marquee-wrap:focus-within .animate-marquee,
+.marquee-wrap:hover .animate-marquee-fast,
+.marquee-wrap:focus-within .animate-marquee-fast {
   animation-play-state: paused;
 }
 
@@ -984,7 +1072,11 @@
   .portal-ring-inner,
   .portal-ring-tilt,
   .comic-pop-word,
-  .spider-sense-edge {
+  .spider-sense-edge,
+  .spidey-wave-arm,
+  .spidey-idle-bob,
+  .spidey-hop,
+  .spidey-blink-eyes {
     animation: none !important;
     transform: none !important;
   }
@@ -995,8 +1087,13 @@
 
   .halftone-wipe-overlay,
   .comic-pop-word,
-  .spider-sense-edge {
+  .spider-sense-edge,
+  .dimension-glitch-layer {
     display: none !important;
+  }
+
+  .animate-marquee-fast {
+    animation: none !important;
   }
 
   .cherry-pill-btn::before {
