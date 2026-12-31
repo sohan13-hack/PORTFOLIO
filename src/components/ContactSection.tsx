@@ -1,13 +1,40 @@
-import { ArrowUpRight, Mail, Phone } from 'lucide-react';
-import { CONTACT_CONFIG } from '../data/portfolioData';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Mail } from 'lucide-react';
+import { buildContactMailtoHref, CONTACT_CONFIG } from '../data/portfolioData';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { trackEvent } from '../utils/analytics';
 import { CopyButton } from './CopyButton';
-import { PaperPlaneMessageBox } from './PaperPlaneMessageBox';
+import { PaperPlaneMessageBox, SentMessagePayload } from './PaperPlaneMessageBox';
 
 export function ContactSection() {
-  const sampleCampaignUrl = `${CONTACT_CONFIG.siteUrl}/?utm_source=linkedin&utm_medium=social&utm_campaign=portfolio_launch`;
   const { ref, visible } = useScrollReveal();
+  const emailRowRef = useRef<HTMLDivElement>(null);
+  const [lastSent, setLastSent] = useState<SentMessagePayload | null>(null);
+  const [emailHighlighted, setEmailHighlighted] = useState(false);
+
+  useEffect(() => {
+    if (!emailHighlighted) return;
+    const timer = window.setTimeout(() => setEmailHighlighted(false), 6000);
+    return () => window.clearTimeout(timer);
+  }, [emailHighlighted]);
+
+  const handleMessageSent = (payload: SentMessagePayload) => {
+    setLastSent(payload);
+    setEmailHighlighted(true);
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    emailRowRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'center',
+    });
+  };
+
+  const emailHref = lastSent
+    ? buildContactMailtoHref(lastSent.from, lastSent.message, lastSent.receiptId)
+    : buildContactMailtoHref();
 
   return (
     <section
@@ -29,18 +56,28 @@ export function ContactSection() {
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-10 lg:mt-14 lg:grid-cols-12 lg:gap-12">
-          {/* Calm Hairline-Divided Contact Index */}
+          {/* Calm Hairline-Divided Contact Index: Email & GitHub */}
           <div className="flex flex-col divide-y divide-[var(--border-color)]/75 border-y border-[var(--border-color)]/75 lg:col-span-5 lg:self-start">
             {/* Email Row */}
-            <div className="flex flex-col gap-2 py-5">
+            <div
+              id="contact-email"
+              ref={emailRowRef}
+              className={`flex flex-col gap-2 py-5 transition-colors duration-300 ${
+                emailHighlighted
+                  ? 'rounded-xl bg-[var(--bg-surface)] px-3 ring-1 ring-[var(--accent-link)]'
+                  : ''
+              }`}
+            >
               <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-                <span>Email</span>
+                <span>
+                  {lastSent ? 'Email · Message attached' : 'Email'}
+                </span>
                 <Mail className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <a
-                  href={`mailto:${CONTACT_CONFIG.email}`}
+                  href={emailHref}
                   className="editorial-link font-display text-lg font-medium text-[var(--accent-link)] break-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
                 >
                   {CONTACT_CONFIG.email}
@@ -53,38 +90,9 @@ export function ContactSection() {
                 />
               </div>
 
-              {CONTACT_CONFIG.isEmailTodo && (
+              {lastSent && (
                 <p className="font-mono text-[11px] text-[var(--text-muted)]">
-                  TODO: set VITE_CONTACT_EMAIL
-                </p>
-              )}
-            </div>
-
-            {/* Phone Row */}
-            <div className="flex flex-col gap-2 py-5">
-              <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-                <span>Phone</span>
-                <Phone className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <a
-                  href={`tel:${CONTACT_CONFIG.phoneHref}`}
-                  className="editorial-link font-display text-lg font-medium text-[var(--accent-link)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
-                >
-                  {CONTACT_CONFIG.phoneDisplay}
-                </a>
-
-                <CopyButton
-                  text={CONTACT_CONFIG.phoneHref}
-                  ariaLabel="Copy phone number"
-                  onCopied={() => trackEvent('copy_contact_detail', { target: 'phone' })}
-                />
-              </div>
-
-              {CONTACT_CONFIG.isPhoneTodo && (
-                <p className="font-mono text-[11px] text-[var(--text-muted)]">
-                  TODO: set VITE_CONTACT_PHONE_HREF
+                  Ready for {lastSent.from}: click the email above to compose with your note pre-filled.
                 </p>
               )}
             </div>
@@ -112,33 +120,11 @@ export function ContactSection() {
                   onCopied={() => trackEvent('copy_contact_detail', { target: 'github' })}
                 />
               </div>
-
-              {CONTACT_CONFIG.isGithubTodo && (
-                <p className="font-mono text-[11px] text-[var(--text-muted)]">
-                  TODO: set VITE_GITHUB_URL
-                </p>
-              )}
-            </div>
-
-            {/* Share URL Row */}
-            <div className="flex flex-col gap-3 py-5">
-              <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-                <span>Campaign share link</span>
-                <CopyButton
-                  text={sampleCampaignUrl}
-                  label="Copy link"
-                  ariaLabel="Copy tagged portfolio share URL"
-                  onCopied={() => trackEvent('copy_contact_detail', { target: 'share_url' })}
-                />
-              </div>
-              <pre className="rounded-lg border border-[var(--border-color)]/70 bg-[var(--bg-surface)] px-3.5 py-2.5 font-mono text-[11px] leading-relaxed text-[var(--text-main)]">
-                <code>{sampleCampaignUrl}</code>
-              </pre>
             </div>
           </div>
 
           {/* Paper Plane Message Box */}
-          <PaperPlaneMessageBox />
+          <PaperPlaneMessageBox onMessageSent={handleMessageSent} />
         </div>
       </div>
     </section>

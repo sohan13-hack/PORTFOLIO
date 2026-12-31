@@ -26,20 +26,49 @@ export interface FaqItem {
 
 export const LAST_UPDATED_DATE = 'December 30, 2026';
 
-// TODO: Set your real email, international phone (+countrycode...), WhatsApp, and GitHub handle in .env
+const rawGithub =
+  import.meta.env.VITE_GITHUB_USERNAME?.trim() ||
+  import.meta.env.VITE_GITHUB_URL?.trim() ||
+  'YOUR_GITHUB_HANDLE';
+
+const cleanGithubUsername = rawGithub
+  .replace(/^https?:\/\/(www\.)?github\.com\//i, '')
+  .replace(/^@/, '')
+  .replace(/\/+$/, '') || 'YOUR_GITHUB_HANDLE';
+
+const resolvedGithubUrl = /^https?:\/\//i.test(rawGithub)
+  ? rawGithub
+  : `https://github.com/${cleanGithubUsername}`;
+
+// Public contact details: email and GitHub only
 export const CONTACT_CONFIG = {
-  email: import.meta.env.VITE_CONTACT_EMAIL?.trim() || 'hello@YOUR_DOMAIN.com',
-  isEmailTodo: !import.meta.env.VITE_CONTACT_EMAIL?.trim(),
-  phoneHref: import.meta.env.VITE_CONTACT_PHONE_HREF?.trim() || '+10000000000',
-  phoneDisplay: import.meta.env.VITE_CONTACT_PHONE_DISPLAY?.trim() || '+1 (000) 000-0000',
-  isPhoneTodo: !import.meta.env.VITE_CONTACT_PHONE_HREF?.trim(),
-  whatsappUrl:
-    import.meta.env.VITE_WHATSAPP_URL?.trim() ||
-    'https://wa.me/10000000000?text=Hi%20Sohan%2C%20I%20saw%20your%20portfolio.',
-  githubUrl: import.meta.env.VITE_GITHUB_URL?.trim() || 'https://github.com/YOUR_GITHUB_HANDLE',
-  isGithubTodo: !import.meta.env.VITE_GITHUB_URL?.trim(),
-  siteUrl: import.meta.env.VITE_SITE_URL?.trim() || 'https://YOUR_DOMAIN.com',
+  email: import.meta.env.VITE_CONTACT_EMAIL?.trim() || 'hello@sohanjana.dev',
+  githubUsername: cleanGithubUsername,
+  githubUrl: resolvedGithubUrl,
 };
+
+export function buildContactMailtoHref(
+  senderName?: string,
+  messageBody?: string,
+  receiptId?: string
+): string {
+  const base = `mailto:${CONTACT_CONFIG.email}`;
+  if (!senderName && !messageBody) {
+    return base;
+  }
+  const cleanName = senderName?.trim() || 'Portfolio Visitor';
+  const cleanBody = messageBody?.trim() || '';
+  const subject = receiptId
+    ? `Message from ${cleanName} (${receiptId})`
+    : `Message from ${cleanName}`;
+  const body = [
+    cleanBody,
+    '',
+    `— Sent by ${cleanName} via Sohan Jana's portfolio`,
+  ].join('\n');
+  const params = new URLSearchParams({ subject, body });
+  return `${base}?${params.toString().replace(/\+/g, '%20')}`;
+}
 
 export const RIBBON_TOOLS = ['Claude', 'Gemini', 'ChatGPT', 'Google AI Studio'];
 

@@ -1,7 +1,5 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
-import dns from 'node:dns/promises';
-import net from 'node:net';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,80 +22,6 @@ interface RateEntry {
 }
 
 const rateStore = new Map<string, RateEntry>();
-
-function isPrivateIpAddress(ip: string): boolean {
-  const normalized = ip.toLowerCase();
-  if (normalized === '::1' || normalized === '::') return true;
-  if (normalized.startsWith('::ffff:')) {
-    return isPrivateIpAddress(normalized.slice(7));
-  }
-  if (net.isIPv4(normalized)) {
-    const parts = normalized.split('.').map(Number);
-    if (parts.length !== 4 || parts.some(Number.isNaN)) return true;
-    const [a, b] = parts;
-    if (a === 0 || a === 10 || a === 127) return true;
-    if (a === 169 && b === 254) return true;
-    if (a === 172 && b >= 16 && b <= 31) return true;
-    if (a === 192 && b === 168) return true;
-    if (a === 100 && b >= 64 && b <= 127) return true;
-    if (a >= 224) return true;
-    return false;
-  }
-  if (net.isIPv6(normalized)) {
-    return (
-      normalized.startsWith('fe80:') ||
-      normalized.startsWith('fc') ||
-      normalized.startsWith('fd')
-    );
-  }
-  return true;
-}
-
-async function validatePublicHttpsUrl(rawUrl: string): Promise<URL> {
-  let parsed: URL;
-  try {
-    parsed = new URL(rawUrl);
-  } catch {
-    throw new Error('Invalid forwarding URL.');
-  }
-
-  if (parsed.protocol !== 'https:') {
-    throw new Error('Forwarding webhook must use HTTPS.');
-  }
-
-  const host = parsed.hostname.toLowerCase();
-  if (
-    !host ||
-    host === 'localhost' ||
-    host.endsWith('.local') ||
-    host.endsWith('.internal')
-  ) {
-    throw new Error('Private or local forwarding hosts are blocked.');
-  }
-
-  if (net.isIP(host)) {
-    if (isPrivateIpAddress(host)) {
-      throw new Error('Private IP destinations are blocked.');
-    }
-    return parsed;
-  }
-
-  const records = await dns.lookup(host, { all: true });
-  if (records.length === 0 || records.some((rec) => isPrivateIpAddress(rec.address))) {
-    throw new Error('Resolved destination address is not publicly routable.');
-  }
-
-  return parsed;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
 
 function getClientKey(req: Request): string {
   return req.ip || req.socket.remoteAddress || 'unknown';
@@ -157,69 +81,9 @@ async function dispatchMessage(payload: {
   message: string;
   sentAt: string;
   utm?: Record<string, string>;
-}): Promise<'resend' | 'webhook' | 'local-fallback'> {
-  const resendApiKey = process.env.RESEND_API_KEY?.trim();
-  const contactToEmail = process.env.CONTACT_TO_EMAIL?.trim();
-  const contactFromEmail =
-    process.env.CONTACT_FROM_EMAIL?.trim() || 'Portfolio Contact <onboarding@resend.dev>';
-  const webhookUrl = process.env.CONTACT_WEBHOOK_URL?.trim();
-
-  if (resendApiKey && contactToEmail) {
-    const utmSummary =
-      payload.utm && Object.keys(payload.utm).length > 0
-        ? `\nAttribution: ${JSON.stringify(payload.utm)}`
-        : '';
-
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: contactFromEmail,
-        to: [contactToEmail],
-        subject: `Paper Plane note from ${payload.from}`,
-        text: `Receipt ${payload.receiptId}\nFrom: ${payload.from}\nTo: ${payload.to}\nSent: ${payload.sentAt}${utmSummary}\n\n${payload.message}`,
-        html: `<p><strong>Receipt:</strong> ${escapeHtml(payload.receiptId)}</p><p><strong>From:</strong> ${escapeHtml(payload.from)}<br/><strong>To:</strong> ${escapeHtml(payload.to)}<br/><strong>Sent:</strong> ${escapeHtml(payload.sentAt)}</p><p>${escapeHtml(payload.message)}</p>${utmSummary ? `<p><small>${escapeHtml(utmSummary)}</small></p>` : ''}`,
-      }),
-      signal: AbortSignal.timeout(8000),
-    });
-
-    if (!res.ok) {
-      throw new Error(`Email service returned status ${res.status}`);
-    }
-    return 'resend';
-  }
-
-  if (webhookUrl) {
-    const safeUrl = await validatePublicHttpsUrl(webhookUrl);
-    const res = await fetch(safeUrl.toString(), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        event: 'paper_plane_message',
-        receiptId: payload.receiptId,
-        from: payload.from,
-        to: payload.to,
-        message: payload.message,
-        sentAt: payload.sentAt,
-        utm: payload.utm || {},
-      }),
-      redirect: 'error',
-      signal: AbortSignal.timeout(8000),
-    });
-
-    if (!res.ok) {
-      throw new Error(`Webhook returned status ${res.status}`);
-    }
-    return 'webhook';
-  }
-
+}): Promise<'local-fallback'> {
   console.info(
-    `[contact:local-fallback] receipt=${payload.receiptId} from="${payload.from}" chars=${payload.message.length}`
+    `[contact] receipt=${payload.receiptId} from="${payload.from}" chars=${payload.message.length}`
   );
   return 'local-fallback';
 }

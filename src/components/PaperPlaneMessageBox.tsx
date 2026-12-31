@@ -1,14 +1,26 @@
 import { CSSProperties, FormEvent, ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  Mail,
   RotateCcw,
   Send,
   Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
+import { buildContactMailtoHref, CONTACT_CONFIG } from '../data/portfolioData';
 import { captureUtmParams, trackEvent, UTM_KEYS } from '../utils/analytics';
 import { ConfirmModal } from './ConfirmModal';
+
+export interface SentMessagePayload {
+  receiptId: string;
+  from: string;
+  message: string;
+}
+
+interface PaperPlaneMessageBoxProps {
+  onMessageSent?: (payload: SentMessagePayload) => void;
+}
 
 const RECIPIENT_NAME = 'Sohan Jana';
 const MAX_MESSAGE_LENGTH = 90;
@@ -39,17 +51,6 @@ interface ReceiptData {
   dateLabel: string;
   timeLabel: string;
   bars: number[];
-}
-
-interface FlightFrame {
-  x: number;
-  y: number;
-  angleDeg: number;
-  scale: number;
-  opacity: number;
-  trailPath: string;
-  trailLength: number;
-  trailDrawn: number;
 }
 
 const CONFETTI_PIECES = [
@@ -110,7 +111,7 @@ function cubicBezierTangent(
   ];
 }
 
-export function PaperPlaneMessageBox() {
+export function PaperPlaneMessageBox({ onMessageSent }: PaperPlaneMessageBoxProps) {
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   const [honeypot, setHoneypot] = useState('');
@@ -121,7 +122,7 @@ export function PaperPlaneMessageBox() {
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const [popupOpen, setPopupOpen] = useState(false);
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
-  const [flightFrame, setFlightFrame] = useState<FlightFrame | null>(null);
+  const [flightTrailPath, setFlightTrailPath] = useState<string | null>(null);
   const [showLandingBurst, setShowLandingBurst] = useState(false);
   const utmParams = useMemo(() => captureUtmParams(), []);
 
@@ -129,6 +130,9 @@ export function PaperPlaneMessageBox() {
   const foldAnchorRef = useRef<HTMLDivElement>(null);
   const sendBtnRef = useRef<HTMLButtonElement>(null);
   const shareAgainBtnRef = useRef<HTMLButtonElement>(null);
+  const autoMailtoRef = useRef<HTMLAnchorElement>(null);
+  const flightPlaneRef = useRef<HTMLDivElement>(null);
+  const flightTrailMaskRef = useRef<SVGPathElement>(null);
   const timersRef = useRef<number[]>([]);
   const rafRef = useRef<number | null>(null);
 
@@ -177,85 +181,68 @@ export function PaperPlaneMessageBox() {
   const startFlightAnimation = useCallback(
     (onLanded: () => void) => {
       const originRect = foldAnchorRef.current?.getBoundingClientRect();
-      const targetRect = sendBtnRef.current?.getBoundingClientRect();
+      const emailRect = document.getElementById('contact-email')?.getBoundingClientRect();
+      const fallbackRect = sendBtnRef.current?.getBoundingClientRect();
       const vw = window.innerWidth;
       const vh = window.innerHeight;
 
       const startPt: [number, number] = originRect
         ? [originRect.left + originRect.width / 2, originRect.top + originRect.height / 2]
-        : [vw * 0.55, vh * 0.5];
+        : [vw * 0.6, vh * 0.52];
 
-      const endPt: [number, number] = targetRect
-        ? [targetRect.left + targetRect.width / 2, targetRect.top + targetRect.height / 2]
-        : [vw * 0.55, vh * 0.72];
+      const endPt: [number, number] = emailRect
+        ? [
+            Math.max(40, Math.min(vw - 40, emailRect.left + Math.min(130, emailRect.width * 0.3))),
+            Math.max(36, Math.min(vh - 36, emailRect.top + emailRect.height / 2)),
+          ]
+        : fallbackRect
+        ? [fallbackRect.left + fallbackRect.width / 2, fallbackRect.top + fallbackRect.height / 2]
+        : [vw * 0.3, vh * 0.5];
 
-      // Leg 1: Fly off screen to top-right
-      const offPt: [number, number] = [vw + 90, Math.max(-70, startPt[1] - 240)];
-      const leg1C1: [number, number] = [startPt[0] + Math.min(180, vw * 0.25), startPt[1] - 90];
-      const leg1C2: [number, number] = [vw * 0.85, Math.max(40, startPt[1] - 210)];
+      // Single crisp upward arc directly from the receipt chute to the Email section
+      const dx = endPt[0] - startPt[0];
+      const arcPeakY = Math.max(40, Math.min(startPt[1], endPt[1]) - Math.min(165, vh * 0.22));
+      const c1: [number, number] = [startPt[0] + dx * 0.22, arcPeakY];
+      const c2: [number, number] = [startPt[0] + dx * 0.68, arcPeakY - 12];
 
-      // Leg 2: Return smoothly from off-screen top/left toward the Send button
-      const reEntryPt: [number, number] = [-80, Math.max(64, endPt[1] - 260)];
-      const leg2C1: [number, number] = [vw * 0.28, Math.max(48, endPt[1] - 230)];
-      const leg2C2: [number, number] = [endPt[0] - Math.min(140, vw * 0.16), endPt[1] - 90];
-
-      const pathD = [
-        `M ${startPt[0].toFixed(1)} ${startPt[1].toFixed(1)}`,
-        `C ${leg1C1[0].toFixed(1)} ${leg1C1[1].toFixed(1)}, ${leg1C2[0].toFixed(1)} ${leg1C2[1].toFixed(1)}, ${offPt[0].toFixed(1)} ${offPt[1].toFixed(1)}`,
-        `M ${reEntryPt[0].toFixed(1)} ${reEntryPt[1].toFixed(1)}`,
-        `C ${leg2C1[0].toFixed(1)} ${leg2C1[1].toFixed(1)}, ${leg2C2[0].toFixed(1)} ${leg2C2[1].toFixed(1)}, ${endPt[0].toFixed(1)} ${endPt[1].toFixed(1)}`,
-      ].join(' ');
-
+      const pathD = `M ${startPt[0].toFixed(1)} ${startPt[1].toFixed(1)} C ${c1[0].toFixed(1)} ${c1[1].toFixed(1)}, ${c2[0].toFixed(1)} ${c2[1].toFixed(1)}, ${endPt[0].toFixed(1)} ${endPt[1].toFixed(1)}`;
       const totalLength = 1000;
-      const flightDuration = 1850;
-      const startTime = performance.now();
+      const flightDuration = 880;
 
+      setFlightTrailPath(pathD);
+
+      let startTime: number | null = null;
       const step = (now: number) => {
+        if (startTime === null) startTime = now;
         const elapsed = now - startTime;
         const progress = Math.min(1, elapsed / flightDuration);
+        const eased =
+          progress < 0.5
+            ? 4 * progress * progress * progress
+            : 1 - Math.pow(-2 * progress + 2, 3) / 2;
 
-        let pos: [number, number];
-        let tangent: [number, number];
-        let opacity = 1;
-        let scale = 1;
-
-        if (progress <= 0.5) {
-          const u = progress / 0.5;
-          const eased = 1 - Math.pow(1 - u, 2.2);
-          pos = cubicBezierPoint(eased, startPt, leg1C1, leg1C2, offPt);
-          tangent = cubicBezierTangent(eased, startPt, leg1C1, leg1C2, offPt);
-          scale = 1 + u * 0.12;
-          if (u > 0.82) {
-            opacity = Math.max(0, 1 - (u - 0.82) / 0.18);
-          }
-        } else {
-          const u = (progress - 0.5) / 0.5;
-          const eased = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-          pos = cubicBezierPoint(eased, reEntryPt, leg2C1, leg2C2, endPt);
-          tangent = cubicBezierTangent(eased, reEntryPt, leg2C1, leg2C2, endPt);
-          scale = 1.1 - u * 0.32;
-          if (u < 0.12) {
-            opacity = u / 0.12;
-          }
-        }
-
+        const pos = cubicBezierPoint(eased, startPt, c1, c2, endPt);
+        const tangent = cubicBezierTangent(eased, startPt, c1, c2, endPt);
         const angleDeg = (Math.atan2(tangent[1], tangent[0]) * 180) / Math.PI;
-        setFlightFrame({
-          x: pos[0],
-          y: pos[1],
-          angleDeg,
-          scale,
-          opacity,
-          trailPath: pathD,
-          trailLength: totalLength,
-          trailDrawn: totalLength * progress,
-        });
+        const scale = 1 + Math.sin(progress * Math.PI) * 0.16 - progress * 0.36;
+        const opacity = progress < 0.08 ? progress / 0.08 : progress > 0.9 ? Math.max(0, (1 - progress) / 0.1) : 1;
+
+        if (flightPlaneRef.current) {
+          flightPlaneRef.current.style.opacity = opacity.toFixed(3);
+          flightPlaneRef.current.style.transform = `translate3d(${(pos[0] - 28).toFixed(1)}px, ${(pos[1] - 28).toFixed(1)}px, 0) rotate(${angleDeg.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+        }
+        if (flightTrailMaskRef.current) {
+          flightTrailMaskRef.current.style.strokeDashoffset = Math.max(
+            0,
+            totalLength * (1 - eased)
+          ).toFixed(1);
+        }
 
         if (progress < 1) {
           rafRef.current = requestAnimationFrame(step);
         } else {
           rafRef.current = null;
-          setFlightFrame(null);
+          setFlightTrailPath(null);
           onLanded();
         }
       };
@@ -263,6 +250,26 @@ export function PaperPlaneMessageBox() {
       rafRef.current = requestAnimationFrame(step);
     },
     []
+  );
+
+  const triggerEmailRedirect = useCallback(
+    (confirmedReceipt: ReceiptData) => {
+      const mailtoHref = buildContactMailtoHref(
+        confirmedReceipt.from,
+        confirmedReceipt.message,
+        confirmedReceipt.receiptId
+      );
+      onMessageSent?.({
+        receiptId: confirmedReceipt.receiptId,
+        from: confirmedReceipt.from,
+        message: confirmedReceipt.message,
+      });
+      if (autoMailtoRef.current) {
+        autoMailtoRef.current.href = mailtoHref;
+        autoMailtoRef.current.click();
+      }
+    },
+    [onMessageSent]
   );
 
   const runSuccessSequence = useCallback(
@@ -278,50 +285,50 @@ export function PaperPlaneMessageBox() {
         setFoldStage(0);
         setPhase('landed');
         setPopupOpen(true);
+        triggerEmailRedirect(confirmedReceipt);
         return;
       }
 
-      // Step 1 & 2: Receipt prints bottom to top out of slot with jitter & blinking LED
+      // Step 1: Receipt slides crisply out of slot
       setFoldStage(0);
       setPhase('printing');
 
-      // Step 3: Tears off & receives "READY TO GO" stamp
+      // Step 2: Tears off & stamps READY TO GO
       scheduleTimer(() => {
         setPhase('tearing');
-      }, 1100);
+      }, 580);
 
-      // Step 4: Continuous 3-stage origami fold on the printed receipt itself
+      // Step 3: Tight 3-beat origami fold into aerodynamic plane
       scheduleTimer(() => {
         setPhase('folding');
         setFoldStage(1);
-      }, 1950);
+      }, 940);
 
       scheduleTimer(() => {
         setFoldStage(2);
-      }, 2420);
+      }, 1210);
 
       scheduleTimer(() => {
         setFoldStage(3);
-      }, 2900);
+      }, 1480);
 
-      // Step 5: Plane flies off screen with fluttering wings & dotted trail, then returns to Send button
+      // Step 4: Smooth GPU flight straight into the Email section
       scheduleTimer(() => {
         setPhase('flying');
         startFlightAnimation(() => {
-          // Step 6: Landing burst & Send button changes to "✓ Sent"
           setPhase('landed');
           setShowLandingBurst(true);
 
           scheduleTimer(() => {
             setShowLandingBurst(false);
-            // Step 7: Completion popup springs in with drawn checkmark, confetti & glowing button
             setPhase('popup');
             setPopupOpen(true);
-          }, 480);
+            triggerEmailRedirect(confirmedReceipt);
+          }, 300);
         });
-      }, 3350);
+      }, 1720);
     },
-    [clearScheduledAnimations, scheduleTimer, startFlightAnimation]
+    [clearScheduledAnimations, scheduleTimer, startFlightAnimation, triggerEmailRedirect]
   );
 
   const validateInputs = (): boolean => {
@@ -433,7 +440,7 @@ export function PaperPlaneMessageBox() {
   const handleReset = () => {
     clearScheduledAnimations();
     setPopupOpen(false);
-    setFlightFrame(null);
+    setFlightTrailPath(null);
     setShowLandingBurst(false);
     setReceipt(null);
     setFoldStage(0);
@@ -463,6 +470,15 @@ export function PaperPlaneMessageBox() {
 
   return (
     <div className="relative flex flex-col gap-4 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 sm:p-8 lg:col-span-7">
+      {/* Hidden anchor used to launch the visitor's email client cleanly without window.open */}
+      <a
+        ref={autoMailtoRef}
+        href={`mailto:${CONTACT_CONFIG.email}`}
+        aria-hidden="true"
+        tabIndex={-1}
+        className="sr-only"
+      />
+
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-display text-xl font-bold text-[var(--text-main)]">
@@ -473,7 +489,7 @@ export function PaperPlaneMessageBox() {
           </span>
         </div>
         <p className="text-sm text-[var(--text-muted)]">
-          Write a quick note below. Once sent, your message prints as a dispatch receipt and flies out as a paper plane.
+          Write a quick note below. Once sent, your note prints as a dispatch receipt, flies out, and redirects straight to your email app.
         </p>
       </div>
 
@@ -617,9 +633,7 @@ export function PaperPlaneMessageBox() {
         {showPrinterStage && receipt && (
           <div
             aria-live="polite"
-            className={`relative flex flex-col items-center rounded-2xl border border-[var(--border-color)] bg-[var(--bg-page)] p-4 ${
-              phase === 'printing' ? 'animate-printer-jitter' : ''
-            }`}
+            className="relative flex flex-col items-center rounded-2xl border border-[var(--border-color)] bg-[var(--bg-page)] p-4"
           >
             {/* Printer Header Bar */}
             <div className="flex w-full items-center justify-between gap-2 pb-3">
@@ -633,13 +647,11 @@ export function PaperPlaneMessageBox() {
                   }`}
                 />
                 <span className="font-mono text-xs font-medium text-[var(--text-muted)]">
-                  {phase === 'printing' && 'Printing receipt out of slot...'}
-                  {phase === 'tearing' && 'Receipt torn off · Ready to go'}
-                  {phase === 'folding' && foldStage === 1 && 'Folding top corners...'}
-                  {phase === 'folding' && foldStage === 2 && 'Creasing paper wings...'}
-                  {phase === 'folding' && foldStage === 3 && 'Paper plane ready for takeoff...'}
-                  {phase === 'flying' && 'Paper plane in flight'}
-                  {isSentDone && 'Delivered to Sohan Jana'}
+                  {phase === 'printing' && 'Printing slip...'}
+                  {phase === 'tearing' && 'Stamped & ready'}
+                  {phase === 'folding' && 'Folding paper plane...'}
+                  {phase === 'flying' && 'Flying to your email...'}
+                  {isSentDone && 'Delivered to Email'}
                 </span>
               </div>
               <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
@@ -927,7 +939,7 @@ export function PaperPlaneMessageBox() {
                     }
                   : undefined
               }
-              className={`inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-6 py-2 font-display text-sm font-bold transition-all duration-150 sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] ${
+              className={`group inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-6 py-2 font-display text-sm font-bold transition-all duration-150 sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)] ${
                 isSentDone
                   ? 'border shadow-md'
                   : 'cherry-pill-btn disabled:cursor-not-allowed disabled:opacity-60'
@@ -950,13 +962,23 @@ export function PaperPlaneMessageBox() {
                 </>
               )}
 
-              {isAnimating && <span>Preparing flight...</span>}
+              {isAnimating && (
+                <>
+                  <Send className="h-4 w-4 animate-pulse" aria-hidden="true" />
+                  <span>
+                    {phase === 'flying' ? 'Redirecting to email...' : 'Sending note...'}
+                  </span>
+                </>
+              )}
 
               {isSentDone && <span>&#10003; Sent</span>}
 
               {phase === 'idle' && (
                 <>
-                  <Send className="h-4 w-4" aria-hidden="true" />
+                  <Send
+                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
                   <span>Send</span>
                 </>
               )}
@@ -1003,26 +1025,27 @@ export function PaperPlaneMessageBox() {
         onCancel={() => setConfirmClearOpen(false)}
       />
 
-      {/* Step 5 Viewport Flight Layer: Dotted Trail + Fluttering Paper Plane */}
-      {phase === 'flying' && flightFrame && (
+      {/* Step 4 Viewport Flight Layer: GPU-Composited Plane + Contrail */}
+      {phase === 'flying' && flightTrailPath && (
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
           <svg className="h-full w-full">
             <defs>
               <mask id="pp-trail-reveal-mask">
                 <path
-                  d={flightFrame.trailPath}
-                  pathLength={flightFrame.trailLength}
+                  ref={flightTrailMaskRef}
+                  d={flightTrailPath}
+                  pathLength={1000}
                   fill="none"
                   stroke="white"
                   strokeWidth="6"
                   strokeLinecap="round"
-                  strokeDasharray={flightFrame.trailLength}
-                  strokeDashoffset={Math.max(0, flightFrame.trailLength - flightFrame.trailDrawn)}
+                  strokeDasharray="1000"
+                  strokeDashoffset="1000"
                 />
               </mask>
             </defs>
             <path
-              d={flightFrame.trailPath}
+              d={flightTrailPath}
               fill="none"
               stroke="var(--accent-link)"
               strokeWidth="2.5"
@@ -1034,11 +1057,12 @@ export function PaperPlaneMessageBox() {
           </svg>
 
           <div
+            ref={flightPlaneRef}
             style={{
               left: 0,
               top: 0,
-              opacity: flightFrame.opacity,
-              transform: `translate3d(${flightFrame.x - 28}px, ${flightFrame.y - 28}px, 0) rotate(${flightFrame.angleDeg}deg) scale(${flightFrame.scale})`,
+              opacity: 0,
+              willChange: 'transform, opacity',
             }}
             className="absolute h-14 w-14 drop-shadow-lg"
           >
@@ -1136,22 +1160,32 @@ export function PaperPlaneMessageBox() {
                 Receipt #{receipt.receiptId} · Ready &amp; Delivered
               </p>
               <h4 id="pp-sent-title" className="font-display text-2xl font-bold text-[var(--text-main)]">
-                Message on Sohan&apos;s desk!
+                Opening your email app!
               </h4>
               <p className="text-sm leading-relaxed text-[var(--text-muted)]">
-                Thanks <span className="font-semibold text-[var(--text-main)]">{receipt.from}</span> — your paper plane note to {receipt.to} landed safely.
+                Thanks <span className="font-semibold text-[var(--text-main)]">{receipt.from}</span> — your message to {CONTACT_CONFIG.email} is ready in your email app.
               </p>
             </div>
 
-            <button
-              ref={shareAgainBtnRef}
-              type="button"
-              onClick={handleReset}
-              className="cherry-pill-btn animate-share-glow mt-2 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-6 py-2 font-display text-sm font-bold transition-transform duration-150 hover:scale-[1.02] sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
-            >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              <span>Share another message</span>
-            </button>
+            <div className="mt-2 flex w-full flex-col items-center justify-center gap-2 sm:flex-row">
+              <a
+                href={buildContactMailtoHref(receipt.from, receipt.message, receipt.receiptId)}
+                className="cherry-pill-btn animate-share-glow inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-6 py-2 font-display text-sm font-bold transition-transform duration-150 hover:scale-[1.02] sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                <span>Open Email App</span>
+              </a>
+
+              <button
+                ref={shareAgainBtnRef}
+                type="button"
+                onClick={handleReset}
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--btn-secondary-bg)] px-6 py-2 font-mono text-xs font-medium text-[var(--text-main)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--btn-secondary-hover)] sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              >
+                <Sparkles className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
+                <span>Share another message</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

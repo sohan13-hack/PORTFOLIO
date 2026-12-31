@@ -91,42 +91,7 @@ export function initAnalytics(): boolean {
   if (typeof window === 'undefined') return false;
 
   captureUtmParams();
-
-  // Strictly block third-party analytics until visitor explicitly accepts cookies
-  if (getCookieConsent() !== 'accepted') {
-    return false;
-  }
-
-  const utm = captureUtmParams();
-  // TODO: Configure VITE_GA_MEASUREMENT_ID in .env (e.g. G-XXXXXXXXXX)
-  const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID?.trim();
-
-  if (!measurementId) {
-    return false;
-  }
-
-  if (!document.querySelector(`script[data-ga-id="${measurementId}"]`)) {
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
-    script.dataset.gaId = measurementId;
-    document.head.appendChild(script);
-  }
-
-  window.dataLayer = window.dataLayer || [];
-  if (!window.gtag) {
-    window.gtag = function gtag(...args: unknown[]) {
-      window.dataLayer?.push(args);
-    };
-  }
-
-  window.gtag('js', new Date());
-  window.gtag('config', measurementId, {
-    page_path: window.location.pathname,
-    ...utm,
-  });
-
-  return true;
+  return getCookieConsent() === 'accepted';
 }
 
 export function trackEvent(

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Mail, MessageCircle, Phone, Send, X } from 'lucide-react';
+import { ArrowUpRight, Mail, Send, X } from 'lucide-react';
 import { CONTACT_CONFIG } from '../data/portfolioData';
 
 export function FloatingActions() {
@@ -27,32 +27,23 @@ export function FloatingActions() {
           className="flex w-60 flex-col gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3"
         >
           <a
-            href={`tel:${CONTACT_CONFIG.phoneHref}`}
-            onClick={() => setContactMenuOpen(false)}
-            className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 font-mono text-xs font-medium text-[var(--text-main)] hover:bg-[var(--btn-secondary-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-          >
-            <Phone className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
-            <span>Call {CONTACT_CONFIG.phoneDisplay}</span>
-          </a>
-
-          <a
-            href={CONTACT_CONFIG.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setContactMenuOpen(false)}
-            className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 font-mono text-xs font-medium text-[var(--text-main)] hover:bg-[var(--btn-secondary-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-          >
-            <MessageCircle className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
-            <span>WhatsApp chat</span>
-          </a>
-
-          <a
             href={`mailto:${CONTACT_CONFIG.email}`}
             onClick={() => setContactMenuOpen(false)}
             className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 font-mono text-xs font-medium text-[var(--text-main)] hover:bg-[var(--btn-secondary-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
             <Mail className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
             <span>Email Sohan</span>
+          </a>
+
+          <a
+            href={CONTACT_CONFIG.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setContactMenuOpen(false)}
+            className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 font-mono text-xs font-medium text-[var(--text-main)] hover:bg-[var(--btn-secondary-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          >
+            <ArrowUpRight className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
+            <span>GitHub profile</span>
           </a>
 
           <a
