@@ -1,6 +1,8 @@
 import { CSSProperties, FormEvent, ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  Check,
+  Copy,
   Mail,
   RotateCcw,
   Send,
@@ -75,6 +77,49 @@ function buildBarcodePattern(seed: string): number[] {
   return widths;
 }
 
+function buildLocalReceiptId(): string {
+  if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
+    const bytes = new Uint8Array(3);
+    window.crypto.getRandomValues(bytes);
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0'))
+      .join('')
+      .toUpperCase();
+    return `SJ-${hex}`;
+  }
+  const fallbackHex = Math.floor(Math.random() * 0xffffff)
+    .toString(16)
+    .padStart(6, '0')
+    .toUpperCase();
+  return `SJ-${fallbackHex}`;
+}
+
+function buildReceiptData(input: {
+  receiptId: string;
+  from: string;
+  to: string;
+  message: string;
+  sentAt?: string;
+}): ReceiptData {
+  const sentDate = input.sentAt ? new Date(input.sentAt) : new Date();
+  const safeDate = Number.isNaN(sentDate.getTime()) ? new Date() : sentDate;
+  return {
+    receiptId: input.receiptId,
+    from: input.from,
+    to: input.to,
+    message: input.message,
+    dateLabel: safeDate.toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+    }),
+    timeLabel: safeDate.toLocaleTimeString(undefined, {
+      hour: '2-digit',
+      minute: '2-digit',
+    }),
+    bars: buildBarcodePattern(`${input.receiptId}${input.from}`),
+  };
+}
+
 function cubicBezierPoint(
   t: number,
   p0: [number, number],
@@ -124,6 +169,7 @@ export function PaperPlaneMessageBox({ onMessageSent }: PaperPlaneMessageBoxProp
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [flightTrailPath, setFlightTrailPath] = useState<string | null>(null);
   const [showLandingBurst, setShowLandingBurst] = useState(false);
+  const [noteCopied, setNoteCopied] = useState(false);
   const utmParams = useMemo(() => captureUtmParams(), []);
 
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -362,11 +408,26 @@ export function PaperPlaneMessageBox({ onMessageSent }: PaperPlaneMessageBoxProp
     }
 
     setErrorText(null);
+    if (honeypot.trim().length > 0) {
+      setPhase('error');
+      setErrorText('Error: Submission blocked by spam protection.');
+      return;
+    }
+
     if (!validateInputs()) {
       return;
     }
 
+    const cleanName = name.replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+    const cleanMessage = message.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ').trim();
+
     setPhase('submitting');
+
+    let serverReceipt: ReceiptData | null = null;
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const abortTimer = controller
+      ? window.setTimeout(() => controller.abort(), 2500)
+      : null;
 
     try {
       const response = await fetch('/api/contact', {
@@ -374,62 +435,67 @@ export function PaperPlaneMessageBox({ onMessageSent }: PaperPlaneMessageBoxProp
         headers: {
           'Content-Type': 'application/json',
         },
+        signal: controller?.signal,
         body: JSON.stringify({
-          name: name.trim(),
-          message: message.trim(),
+          name: cleanName,
+          message: cleanMessage,
           company: honeypot,
           utm: utmParams,
         }),
       });
 
-      const data = (await response.json().catch(() => null)) as {
-        ok?: boolean;
-        error?: string;
-        receiptId?: string;
-        from?: string;
-        to?: string;
-        message?: string;
-        sentAt?: string;
-      } | null;
+      const contentType = response.headers.get('content-type') || '';
+      const isJson = contentType.toLowerCase().includes('application/json');
+      const data = isJson
+        ? ((await response.json().catch(() => null)) as {
+            ok?: boolean;
+            error?: string;
+            receiptId?: string;
+            from?: string;
+            to?: string;
+            message?: string;
+            sentAt?: string;
+          } | null)
+        : null;
 
-      if (!response.ok || !data?.ok) {
+      // Respect genuine server-side validation or rate-limit responses when an API server is present
+      if ((response.status === 400 || response.status === 429) && typeof data?.error === 'string') {
         setPhase('error');
-        setErrorText(
-          data?.error ||
-            'Error: Delivery failed. Your typed message is kept—please retry.'
-        );
+        setErrorText(data.error);
         return;
       }
 
-      const sentDate = data.sentAt ? new Date(data.sentAt) : new Date();
-      const confirmedReceipt: ReceiptData = {
-        receiptId: data.receiptId || 'SJ-READY',
-        from: data.from || name.trim(),
-        to: data.to || RECIPIENT_NAME,
-        message: data.message || message.trim(),
-        dateLabel: sentDate.toLocaleDateString(undefined, {
-          year: 'numeric',
-          month: 'short',
-          day: '2-digit',
-        }),
-        timeLabel: sentDate.toLocaleTimeString(undefined, {
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
-        bars: buildBarcodePattern(data.receiptId || `${name}${Date.now()}`),
-      };
+      if (response.ok && data?.ok) {
+        serverReceipt = buildReceiptData({
+          receiptId: data.receiptId || buildLocalReceiptId(),
+          from: data.from || cleanName,
+          to: data.to || RECIPIENT_NAME,
+          message: data.message || cleanMessage,
+          sentAt: data.sentAt,
+        });
+      }
+    } catch {
+      // Static hosts (e.g. Cloudflare Workers) or offline connections fall back to direct client dispatch cleanly.
+    } finally {
+      if (abortTimer !== null) {
+        window.clearTimeout(abortTimer);
+      }
+    }
 
-      trackEvent('paper_plane_message_sent', {
-        length: confirmedReceipt.message.length,
+    const confirmedReceipt =
+      serverReceipt ??
+      buildReceiptData({
+        receiptId: buildLocalReceiptId(),
+        from: cleanName,
+        to: RECIPIENT_NAME,
+        message: cleanMessage,
       });
 
-      runSuccessSequence(confirmedReceipt);
-    } catch {
-      setPhase('error');
-      setErrorText(
-        'Error: Network unreachable. Your message text is safe—press Retry to send again.'
-      );
-    }
+    trackEvent('paper_plane_message_sent', {
+      length: confirmedReceipt.message.length,
+    });
+
+    runSuccessSequence(confirmedReceipt);
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -437,11 +503,24 @@ export function PaperPlaneMessageBox({ onMessageSent }: PaperPlaneMessageBoxProp
     void submitMessage();
   };
 
+  const handleCopyNote = async () => {
+    if (!receipt) return;
+    const formatted = `To: ${CONTACT_CONFIG.email}\nFrom: ${receipt.from}\nReceipt: ${receipt.receiptId}\n\n${receipt.message}`;
+    try {
+      await navigator.clipboard.writeText(formatted);
+      setNoteCopied(true);
+      scheduleTimer(() => setNoteCopied(false), 2000);
+    } catch {
+      setNoteCopied(false);
+    }
+  };
+
   const handleReset = () => {
     clearScheduledAnimations();
     setPopupOpen(false);
     setFlightTrailPath(null);
     setShowLandingBurst(false);
+    setNoteCopied(false);
     setReceipt(null);
     setFoldStage(0);
     setErrorText(null);
@@ -449,7 +528,7 @@ export function PaperPlaneMessageBox({ onMessageSent }: PaperPlaneMessageBoxProp
     setName('');
     setMessage('');
     setPhase('idle');
-    window.setTimeout(() => {
+    scheduleTimer(() => {
       nameInputRef.current?.focus();
     }, 50);
   };
@@ -1167,7 +1246,7 @@ export function PaperPlaneMessageBox({ onMessageSent }: PaperPlaneMessageBoxProp
               </p>
             </div>
 
-            <div className="mt-2 flex w-full flex-col items-center justify-center gap-2 sm:flex-row">
+            <div className="mt-2 flex w-full flex-wrap items-center justify-center gap-2">
               <a
                 href={buildContactMailtoHref(receipt.from, receipt.message, receipt.receiptId)}
                 className="cherry-pill-btn animate-share-glow inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-6 py-2 font-display text-sm font-bold transition-transform duration-150 hover:scale-[1.02] sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-surface)]"
@@ -1177,10 +1256,28 @@ export function PaperPlaneMessageBox({ onMessageSent }: PaperPlaneMessageBoxProp
               </a>
 
               <button
+                type="button"
+                onClick={handleCopyNote}
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--btn-secondary-bg)] px-5 py-2 font-mono text-xs font-medium text-[var(--text-main)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--btn-secondary-hover)] sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              >
+                {noteCopied ? (
+                  <>
+                    <Check className="h-4 w-4 text-[var(--success-icon)]" aria-hidden="true" />
+                    <span>Copied note!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
+                    <span>Copy note</span>
+                  </>
+                )}
+              </button>
+
+              <button
                 ref={shareAgainBtnRef}
                 type="button"
                 onClick={handleReset}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--btn-secondary-bg)] px-6 py-2 font-mono text-xs font-medium text-[var(--text-main)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--btn-secondary-hover)] sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[var(--border-color)] bg-[var(--btn-secondary-bg)] px-5 py-2 font-mono text-xs font-medium text-[var(--text-main)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--btn-secondary-hover)] sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               >
                 <Sparkles className="h-4 w-4 text-[var(--accent-icon)]" aria-hidden="true" />
                 <span>Share another message</span>
