@@ -99,9 +99,9 @@ export const SITE_SEARCH_INDEX: SearchEntry[] = [
     id: 'sec-contact',
     title: 'Contact & Paper Plane Message Box',
     category: 'Section',
-    snippet: 'Send a direct message via the paper plane receipt printer, email, phone, WhatsApp, or GitHub.',
+    snippet: 'Send a direct message via the paper plane receipt printer, email, or GitHub.',
     target: '#contact',
-    keywords: 'contact email mail phone call whatsapp github dm message box msg paper plane receipt hire reach out link copy share',
+    keywords: 'contact email mail github dm message box msg paper plane receipt hire reach out link copy share',
   },
   {
     id: 'page-privacy',

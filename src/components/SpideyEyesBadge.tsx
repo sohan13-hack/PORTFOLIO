@@ -29,16 +29,23 @@ export function SpideyEyesBadge({ className = '' }: { className?: string }) {
       setLook({ x: (dx / dist) * mag, y: (dy / dist) * mag });
     };
 
+    let wideTimeout = 0;
     const handleSense = () => {
       setWide(true);
-      window.setTimeout(() => setWide(false), 620);
+      window.clearTimeout(wideTimeout);
+      wideTimeout = window.setTimeout(() => setWide(false), 620);
     };
 
     let blinkTimeout = 0;
+    let blinkEndTimeout = 0;
+    let active = true;
     const scheduleBlink = () => {
+      if (!active) return;
       blinkTimeout = window.setTimeout(() => {
+        if (!active) return;
         setBlinking(true);
-        window.setTimeout(() => {
+        blinkEndTimeout = window.setTimeout(() => {
+          if (!active) return;
           setBlinking(false);
           scheduleBlink();
         }, 140);
@@ -50,7 +57,10 @@ export function SpideyEyesBadge({ className = '' }: { className?: string }) {
     window.addEventListener('sohan:spider-sense', handleSense);
 
     return () => {
+      active = false;
+      window.clearTimeout(wideTimeout);
       window.clearTimeout(blinkTimeout);
+      window.clearTimeout(blinkEndTimeout);
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('sohan:spider-sense', handleSense);
     };

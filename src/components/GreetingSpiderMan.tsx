@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 const GREETINGS = [
   'Hey! Welcome to Sohan’s web.',
@@ -21,6 +21,7 @@ interface GreetingSpiderManProps {
 export function GreetingSpiderMan({ visible = true }: GreetingSpiderManProps) {
   const [greetingIndex, setGreetingIndex] = useState(0);
   const [excited, setExcited] = useState(false);
+  const hopTimerRef = useRef<number | null>(null);
   const rawId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
 
   const maskGradId = `spidey-mask-${rawId}`;
@@ -28,6 +29,14 @@ export function GreetingSpiderMan({ visible = true }: GreetingSpiderManProps) {
   const navyGradId = `spidey-navy-${rawId}`;
   const clipHeadId = `spidey-head-clip-${rawId}`;
   const clipTorsoId = `spidey-torso-clip-${rawId}`;
+
+  useEffect(() => {
+    return () => {
+      if (hopTimerRef.current !== null) {
+        window.clearTimeout(hopTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleGreetClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     setGreetingIndex((prev) => (prev + 1) % GREETINGS.length);
@@ -38,7 +47,13 @@ export function GreetingSpiderMan({ visible = true }: GreetingSpiderManProps) {
         detail: { x: rect.left + rect.width * 0.5, y: rect.top + rect.height * 0.42 },
       })
     );
-    window.setTimeout(() => setExcited(false), 520);
+    if (hopTimerRef.current !== null) {
+      window.clearTimeout(hopTimerRef.current);
+    }
+    hopTimerRef.current = window.setTimeout(() => {
+      setExcited(false);
+      hopTimerRef.current = null;
+    }, 520);
   };
 
   return (

@@ -84,7 +84,11 @@ export function SmoothCursor({
 
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const coarsePointerQuery = window.matchMedia('(pointer: coarse)');
-    if (reducedMotionQuery.matches || (!showOnTouch && coarsePointerQuery.matches)) {
+    const finePointerQuery = window.matchMedia('(pointer: fine)');
+    if (
+      reducedMotionQuery.matches ||
+      (!showOnTouch && (coarsePointerQuery.matches || !finePointerQuery.matches))
+    ) {
       return;
     }
 

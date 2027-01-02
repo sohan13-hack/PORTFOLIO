@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Lock, RotateCcw, ShieldCheck } from 'lucide-react';
 import { LAST_UPDATED_DATE } from '../data/portfolioData';
 import { CookieConsentStatus } from '../utils/analytics';
@@ -23,6 +23,15 @@ export function PrivacyPolicyView({
   const [passError, setPassError] = useState<string | undefined>(undefined);
   const [passSuccess, setPassSuccess] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
+  const verifyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (verifyTimerRef.current !== null) {
+        window.clearTimeout(verifyTimerRef.current);
+      }
+    };
+  }, []);
 
   const handlePasscodeSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -33,10 +42,14 @@ export function PrivacyPolicyView({
     }
     setPassError(undefined);
     setVerifying(true);
-    window.setTimeout(() => {
+    if (verifyTimerRef.current !== null) {
+      window.clearTimeout(verifyTimerRef.current);
+    }
+    verifyTimerRef.current = window.setTimeout(() => {
       setVerifying(false);
       setPassSuccess('Private preview check ready — set preview codes on your backend when enabled.');
       setPasscode('');
+      verifyTimerRef.current = null;
     }, 350);
   };
 
@@ -90,7 +103,7 @@ export function PrivacyPolicyView({
               3. Paper Plane Messages
             </h2>
             <p className="text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
-              Messages submitted via the Paper Plane Message Box are validated on the server and forwarded solely to Sohan Jana&apos;s configured notification endpoint.
+              Messages submitted via the Paper Plane Message Box are validated on the server and handed off directly to your email app so you can send your note straight to Sohan Jana.
             </p>
           </section>
 

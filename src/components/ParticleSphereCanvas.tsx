@@ -259,10 +259,10 @@ export function ParticleSphereCanvas() {
 
       const handleContextLost = (e: Event) => {
         e.preventDefault();
-        setWebglFailed(true);
+        if (!isDisposed) setWebglFailed(true);
       };
       const handleContextRestored = () => {
-        setWebglFailed(false);
+        if (!isDisposed) setWebglFailed(false);
       };
       renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
       renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored);
@@ -406,7 +406,7 @@ export function ParticleSphereCanvas() {
         }
       };
     } catch {
-      setWebglFailed(true);
+      if (!isDisposed) setWebglFailed(true);
       return;
     }
   }, []);
@@ -439,13 +439,14 @@ export function ParticleSphereCanvas() {
         )}
       </div>
 
-      {!webglFailed && (
-        <div
-          ref={mountRef}
-          aria-label="Interactive 3D particle sphere"
-          className="relative z-10 h-full w-full cursor-grab active:cursor-grabbing"
-        />
-      )}
+      <div
+        ref={mountRef}
+        aria-label="Interactive 3D particle sphere"
+        aria-hidden={webglFailed}
+        className={`relative z-10 h-full w-full cursor-grab active:cursor-grabbing ${
+          webglFailed ? 'hidden' : ''
+        }`}
+      />
     </div>
   );
 }

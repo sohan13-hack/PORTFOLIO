@@ -88,7 +88,7 @@ export function ScrollProgressBar() {
         />
         {dropletVisible && (
           <div
-            className="absolute top-[1.5px] -translate-y-1/2 -translate-x-1/2 rounded-full bg-[var(--accent-link)] transition-transform duration-150 ease-out"
+            className="absolute top-[1.5px] rounded-full bg-[var(--accent-link)] transition-transform duration-150 ease-out"
             style={{
               left: `${progress * 100}%`,
               width: '10px',
