@@ -203,7 +203,10 @@ async function createApp() {
         return;
       }
       const isKnownSpaRoute =
-        req.path === '/' || req.path === '/index.html' || req.path === '/privacy';
+        req.path === '/' ||
+        req.path === '/index.html' ||
+        req.path === '/privacy' ||
+        req.path === '/license';
 
       if (isKnownSpaRoute) {
         const indexPath = path.join(distDir, 'index.html');

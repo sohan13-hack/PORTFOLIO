@@ -111,6 +111,14 @@ export const SITE_SEARCH_INDEX: SearchEntry[] = [
     target: '/privacy',
     keywords: 'privacy policy cookies cookie consent analytics tracking utm data retention reset settings',
   },
+  {
+    id: 'page-license',
+    title: 'MIT License',
+    category: 'Page',
+    snippet: 'Open-source MIT License terms and attribution notice for Sohan Jana portfolio.',
+    target: '/license',
+    keywords: 'mit license licence open source copyright terms legal footer attribution',
+  },
 ];
 
 const STOP_WORDS = new Set([

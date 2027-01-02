@@ -5,6 +5,7 @@ import { CookieBanner } from './components/CookieBanner';
 import { FaqSection } from './components/FaqSection';
 import { FloatingActions } from './components/FloatingActions';
 import { Hero } from './components/Hero';
+import { LicenseView } from './components/LicenseView';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { Navbar } from './components/Navbar';
 import { NotFoundView } from './components/NotFoundView';
@@ -43,7 +44,7 @@ import {
   trackEvent,
 } from './utils/analytics';
 
-type ActiveRoute = 'home' | 'privacy' | 'notfound';
+type ActiveRoute = 'home' | 'privacy' | 'license' | 'notfound';
 
 const THEME_STORAGE_KEY = 'sohan_theme_preference';
 
@@ -53,6 +54,9 @@ function resolveRoute(pathname: string): ActiveRoute {
   }
   if (pathname === '/privacy') {
     return 'privacy';
+  }
+  if (pathname === '/license') {
+    return 'license';
   }
   return 'notfound';
 }
@@ -120,6 +124,12 @@ export default function App() {
         'content',
         'Privacy policy and cookie preferences for Sohan Jana portfolio: consent-gated analytics, session UTM handling, and contact privacy.'
       );
+    } else if (route === 'license') {
+      document.title = 'MIT License | Sohan Jana';
+      metaDesc?.setAttribute(
+        'content',
+        'MIT open-source software license and copyright notice for Sohan Jana portfolio.'
+      );
     } else if (route === 'notfound') {
       document.title = '404 Not Found | Sohan Jana';
       metaDesc?.setAttribute(
@@ -156,9 +166,9 @@ export default function App() {
   const navigateToTarget = useCallback((target: string) => {
     if (typeof window === 'undefined') return;
 
-    if (target === '/privacy') {
-      window.history.pushState({}, '', '/privacy');
-      setRoute('privacy');
+    if (target === '/privacy' || target === '/license') {
+      window.history.pushState({}, '', target);
+      setRoute(target === '/license' ? 'license' : 'privacy');
       window.scrollTo({ top: 0, behavior: 'auto' });
       return;
     }
@@ -268,6 +278,8 @@ export default function App() {
           onAcceptConsent={handleAcceptCookies}
           onGoHome={handleReturnHome}
         />
+      ) : route === 'license' ? (
+        <LicenseView onGoHome={handleReturnHome} />
       ) : (
         <main id="main-content" className="relative z-10 flex flex-col gap-6 md:gap-0">
           <Hero />
@@ -303,7 +315,18 @@ export default function App() {
               Sohan Jana
             </a>
             <span aria-hidden="true">·</span>
-            <span>&copy; {currentYear} Sohan Jana. All rights reserved.</span>
+            <span>&copy; {currentYear} Sohan Jana · Licensed under{' '}
+              <a
+                href="/license"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateToTarget('/license');
+                }}
+                className="editorial-link text-[var(--accent-link)] hover:text-[var(--text-main)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
+              >
+                MIT License
+              </a>
+            </span>
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">Updated {LAST_UPDATED_DATE}</span>
           </div>
@@ -378,6 +401,16 @@ export default function App() {
               className="editorial-link py-1 text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
             >
               Privacy Policy
+            </a>
+            <a
+              href="/license"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateToTarget('/license');
+              }}
+              className="editorial-link py-1 text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-sm"
+            >
+              MIT License
             </a>
             <button
               type="button"
