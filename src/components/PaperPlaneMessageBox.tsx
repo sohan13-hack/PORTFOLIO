@@ -253,7 +253,7 @@ export function PaperPlaneMessageBox({ onMessageSent }: PaperPlaneMessageBoxProp
 
       const pathD = `M ${startPt[0].toFixed(1)} ${startPt[1].toFixed(1)} C ${c1[0].toFixed(1)} ${c1[1].toFixed(1)}, ${c2[0].toFixed(1)} ${c2[1].toFixed(1)}, ${endPt[0].toFixed(1)} ${endPt[1].toFixed(1)}`;
       const totalLength = 1000;
-      const flightDuration = 880;
+      const flightDuration = 920;
 
       setFlightTrailPath(pathD);
 
@@ -335,30 +335,30 @@ export function PaperPlaneMessageBox({ onMessageSent }: PaperPlaneMessageBoxProp
         return;
       }
 
-      // Step 1: Receipt slides crisply out of slot
+      // Step 1: Receipt slides crisply out of slot (0ms - 450ms)
       setFoldStage(0);
       setPhase('printing');
 
-      // Step 2: Tears off & stamps READY TO GO
+      // Step 2: Tears off & stamps READY TO GO (450ms - 710ms)
       scheduleTimer(() => {
         setPhase('tearing');
-      }, 580);
+      }, 450);
 
-      // Step 3: Tight 3-beat origami fold into aerodynamic plane
+      // Step 3: Crisp 3-beat origami fold into aerodynamic plane (710ms - 1350ms)
       scheduleTimer(() => {
         setPhase('folding');
         setFoldStage(1);
-      }, 940);
+      }, 710);
 
       scheduleTimer(() => {
         setFoldStage(2);
-      }, 1210);
+      }, 930);
 
       scheduleTimer(() => {
         setFoldStage(3);
-      }, 1480);
+      }, 1150);
 
-      // Step 4: Smooth GPU flight straight into the Email section
+      // Step 4: Smooth 920ms flight arc into the Email section -> landed at 2270ms -> popup/email at 2500ms
       scheduleTimer(() => {
         setPhase('flying');
         startFlightAnimation(() => {
@@ -370,9 +370,9 @@ export function PaperPlaneMessageBox({ onMessageSent }: PaperPlaneMessageBoxProp
             setPhase('popup');
             setPopupOpen(true);
             triggerEmailRedirect(confirmedReceipt);
-          }, 300);
+          }, 230);
         });
-      }, 1720);
+      }, 1350);
     },
     [clearScheduledAnimations, scheduleTimer, startFlightAnimation, triggerEmailRedirect]
   );
@@ -772,7 +772,7 @@ export function PaperPlaneMessageBox({ onMessageSent }: PaperPlaneMessageBoxProp
                       ? 0.15
                       : 1,
                   transition:
-                    'clip-path 380ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out',
+                    'clip-path 260ms cubic-bezier(0.22, 1, 0.36, 1), transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out',
                   transformStyle: 'preserve-3d',
                 }}
                 className={`relative w-full origin-center rounded-t-lg border border-b-0 border-[var(--border-color)] bg-[var(--bg-surface-elevated)] text-[var(--text-main)] shadow-lg ${

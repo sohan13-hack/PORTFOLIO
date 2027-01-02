@@ -924,45 +924,45 @@
 
 .animate-receipt-print {
   will-change: transform;
-  animation: receiptPrintUp 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: receiptPrintUp 440ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-receipt-tear {
   will-change: transform;
-  animation: receiptTearOff 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: receiptTearOff 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-stamp-slam {
   will-change: transform, opacity;
-  animation: stampSlam 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: stampSlam 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-flap-left {
   transform-origin: 100% 0%;
   will-change: transform, opacity;
-  animation: flapFoldLeft 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: flapFoldLeft 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-flap-right {
   transform-origin: 0% 0%;
   will-change: transform, opacity;
-  animation: flapFoldRight 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: flapFoldRight 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-wing-left {
   transform-box: fill-box;
   transform-origin: 50% 60%;
-  animation: wingFlutterLeft 180ms ease-in-out infinite;
+  animation: wingFlutterLeft 160ms ease-in-out infinite;
 }
 
 .animate-wing-right {
   transform-box: fill-box;
   transform-origin: 50% 60%;
-  animation: wingFlutterRight 180ms ease-in-out infinite;
+  animation: wingFlutterRight 160ms ease-in-out infinite;
 }
 
 .animate-plane-burst {
-  animation: planeBurstRing 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: planeBurstRing 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-popup-spring {
